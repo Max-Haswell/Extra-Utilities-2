@@ -8,8 +8,11 @@ cd "$ROOT"
 rm -rf release
 
 # Dependency updates are a gate: no Gradle task is started unless every
-# release asset was fetched and verified successfully first.
-python3 -B scripts/update-dependencies.py
+# release asset was fetched and verified successfully first. The workflow can
+# perform this gate as a separate visible step; direct callers keep the default.
+if [[ "${SKIP_DEPENDENCY_UPDATE:-0}" != "1" ]]; then
+    python3 -B scripts/update-dependencies.py
+fi
 
 version=$(scripts/resolve-release-version.sh)
 

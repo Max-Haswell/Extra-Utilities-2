@@ -26,7 +26,12 @@ jobs:
           java-version: '8'
           cache: gradle
 
+      - name: Update and verify dependencies
+        run: python3 -B scripts/update-dependencies.py
+
       - name: Build and verify both variants
+        env:
+          SKIP_DEPENDENCY_UPDATE: '1'
         run: ./scripts/build-release.sh
 
       - name: Resolve release artifact name
