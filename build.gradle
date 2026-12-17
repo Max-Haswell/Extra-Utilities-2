@@ -106,7 +106,7 @@ jar {
     // The binary overlay supplies the original assets and classes.  Classes
     // compiled from src/main and src/<variant> are added first and therefore
     // win duplicate entries; metadata is always generated from our resource.
-    from zipTree(overlayJar) {
+    from project.zipTree(overlayJar) {
         exclude 'META-INF/MANIFEST.MF'
         exclude 'mcmod.info'
     }
