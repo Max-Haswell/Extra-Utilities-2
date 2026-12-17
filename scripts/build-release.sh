@@ -15,7 +15,7 @@ if [[ "${SKIP_DEPENDENCY_UPDATE:-0}" != "1" ]]; then
 fi
 
 version=$(scripts/resolve-release-version.sh)
-release_label="v2"
+release_label="v3"
 
 mkdir -p release
 

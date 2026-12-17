@@ -5,6 +5,12 @@ on:
     branches:
       - arena/37828ce3-extra-utilities-2
   workflow_dispatch:
+    inputs:
+      repair_existing_release:
+        description: 'Replace the assets and metadata of the current release during an explicit repair'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -59,8 +65,8 @@ jobs:
           set -euo pipefail
           version=$(scripts/resolve-release-version.sh)
           tag="${version}"
-          release_title="Extra Utilities 2 - ${version}"
-          release_label='v2'
+          release_title='Extra Utilities 2 - v3'
+          release_label='v3'
           client_asset="Extra.Utilities.2-${release_label}-client.jar"
           server_asset="Extra.Utilities.2-${release_label}-server.jar"
           client_path="release/${client_asset}"
@@ -70,13 +76,32 @@ jobs:
           scripts/release-notes.sh "$GITHUB_SHA" > "$notes_file"
 
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "Release $tag already exists; refusing to mutate an existing release" >&2
-            exit 1
-          fi
+            if [[ "${{ inputs.repair_existing_release || 'false' }}" != "true" ]]; then
+              echo "Release $tag already exists; refusing to mutate an existing release" >&2
+              exit 1
+            fi
 
-          gh release create "$tag" \
-            --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" \
-            --title "$release_title" \
-            --notes-file "$notes_file" \
-            "$client_path" "$server_path"
+            echo "Repairing the explicitly requested existing release $tag"
+            gh release edit "$tag" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "$release_title" \
+              --notes-file "$notes_file"
+            gh release upload "$tag" \
+              --repo "$GITHUB_REPOSITORY" \
+              --clobber \
+              "$client_path" "$server_path"
+
+            while IFS= read -r asset; do
+              case "$asset" in
+                "$client_asset"|"$server_asset"|"Source code (zip)"|"Source code (tar.gz)") ;;
+                *) gh release delete-asset "$tag" "$asset" --repo "$GITHUB_REPOSITORY" --yes ;;
+              esac
+            done < <(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
+          else
+            gh release create "$tag" \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "$release_title" \
+              --notes-file "$notes_file" \
+              "$client_path" "$server_path"
+          fi
