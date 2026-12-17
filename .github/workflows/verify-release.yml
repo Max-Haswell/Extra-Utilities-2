@@ -1,0 +1,37 @@
+name: Verify Extra Utilities release artifacts
+
+on:
+  push:
+    branches:
+      - arena/37828ce3-extra-utilities-2
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the current branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Set up Java 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+          cache: gradle
+
+      - name: Build and verify both variants
+        run: ./scripts/build-release.sh
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: extrautilities-1.2.12-eh1.13.8
+          path: release/*.jar
+          if-no-files-found: error

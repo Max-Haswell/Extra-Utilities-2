@@ -118,12 +118,18 @@ task verifyVariantJar {
     dependsOn jar
     doLast {
         def artifact = jar.archivePath
-        def entries = zipTree(artifact).files.collect { it.name }
+        def entries = [] as Set
+        new java.util.zip.ZipFile(artifact).withCloseable { zip ->
+            zip.entries().each { entries.add(it.name) }
+        }
         if (!entries.contains('mcmod.info')) {
             throw new GradleException("${artifact.name} has no mcmod.info")
         }
-        if (xuVariant == 'client' && entries.any { it.contains('EventHelper') }) {
-            throw new GradleException("Client artifact contains EventHelper classes")
+        // EventHelperHooks and EventHelperFakePlayerContainer are intentional
+        // common bridge names.  Only the upstream package would mean that
+        // EventHelper was accidentally bundled into this artifact.
+        if (entries.any { it.startsWith('com/gamerforea/eventhelper/') }) {
+            throw new GradleException("${artifact.name} contains bundled EventHelper classes")
         }
         println "Verified ${artifact.name} (${xuVariant}, EventHelper dependency: ${xuVariant == 'server'})"
     }
