@@ -39,11 +39,10 @@ jobs:
           unzip -tqq lib/EventHelper-v1.13.8-dev.jar
           unzip -tqq lib/EventHelper-v1.13.8.jar
 
-      - name: Replace the old vendored names
+      - name: Commit the verified EventHelper assets
         shell: bash
         run: |
           set -euo pipefail
-          rm -f lib/EventHelper-1.7-dev.jar lib/EventHelper-1.7-dev-sources.jar
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A lib

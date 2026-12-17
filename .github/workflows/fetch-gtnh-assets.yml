@@ -73,11 +73,6 @@ jobs:
             lib/ForgeMultipart-2.0.1.jar \
             5fbe908abd47e91353c77afa168bea79025d6f3626d7a2139f2c44f370513325
 
-          rm -f \
-            lib/CodeChickenCore-1.7.10-*.jar \
-            lib/NotEnoughItems-1.7.10-*.jar \
-            lib/ForgeMultipart-1.7.10-*.jar
-
       - name: Commit the verified GTNH assets
         shell: bash
         run: |
