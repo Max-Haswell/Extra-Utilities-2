@@ -5,7 +5,6 @@ commit=${1:-$(git rev-parse HEAD)}
 repository=${GITHUB_REPOSITORY:-Max-Haswell/Extra-Utilities-2}
 short_commit=${commit:0:7}
 commit_url="https://github.com/${repository}/commit/${commit}"
-version=$(scripts/resolve-release-version.sh)
 release_label="v4"
 
 cat <<EOF
@@ -15,7 +14,6 @@ cat <<EOF
 |---:|---|---|
 | 1 | Исправлены crossover StackOverflow и CME в реестре Magnum Torch | [${short_commit}](${commit_url}) |
 | 2 | Исправлена потеря жидкости retrieval nodes и восстановлено полное депонирование через sorting pipes | [${short_commit}](${commit_url}) |
-| 3 | Выпущена версия мода \`${version}\` | [${short_commit}](${commit_url}) |
 
 ## Установка
 
