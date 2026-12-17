@@ -1,0 +1,46 @@
+name: Sync verified dependency assets
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the selected branch
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Update and verify dependency assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B scripts/update-dependencies.py
+          python3 -B scripts/check-eventhelper-api.py
+          for asset in lib/*.jar; do
+            unzip -tqq "$asset"
+          done
+
+      - name: Commit verified dependency changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add \
+            build.gradle \
+            src/main/java/com/rwtema/extrautils/ExtraUtilsMod.java \
+            src/server/java/com/rwtema/extrautils/ExtraUtilsModDependency.java \
+            src/main/resources/mcmod.info \
+            lib
+          if git diff --cached --quiet; then
+            echo 'Dependency assets are already current'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'chore: sync verified dependency assets'
+          git push origin "HEAD:${GITHUB_REF_NAME}"
