@@ -34,9 +34,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          event_helper_version=$(sed -n "s/^    eventHelperVersion = '\([^']*\)'/\1/p" build.gradle | head -n 1)
-          test -n "$event_helper_version"
-          echo "name=extrautilities-1.2.12-eh${event_helper_version}" >> "$GITHUB_OUTPUT"
+          version=$(scripts/resolve-release-version.sh)
+          echo "name=extrautilities-${version}" >> "$GITHUB_OUTPUT"
 
       - name: Upload release artifacts
         if: ${{ success() }}

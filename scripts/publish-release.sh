@@ -4,15 +4,15 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
 
-./scripts/build-release.sh
-version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' build.gradle | head -n 1)
-tag="extrautilities-${version}"
 branch=$(git branch --show-current)
-
 if [[ -z "$branch" ]]; then
     echo "Not on a branch; refusing to publish" >&2
     exit 1
 fi
+
+./scripts/build-release.sh
+version=$(scripts/resolve-release-version.sh)
+tag="extrautilities-${version}"
 
 # Keep the two side-specific artifacts together in one release.  EventHelper
 # remains a separate server mod and is intentionally not bundled here.

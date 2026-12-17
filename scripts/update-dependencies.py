@@ -22,7 +22,7 @@ import urllib.parse
 import urllib.request
 import zipfile
 from pathlib import Path
-from typing import Dict, Iterable, Mapping, Tuple
+from typing import Dict, Iterable, Mapping, Optional, Tuple
 
 ROOT = Path(__file__).resolve().parents[1]
 LIB = ROOT / "lib"
@@ -201,6 +201,30 @@ def replace_mod_version(path: Path, mod_id: str, version: str) -> None:
             destination.write(updated)
 
 
+def snapshot_update_state() -> Path:
+    """Copy files touched by the updater so a failed run can be rolled back."""
+
+    snapshot = Path(tempfile.mkdtemp(prefix="extrautilities-dependencies-"))
+    try:
+        shutil.copytree(LIB, snapshot / "lib")
+        shutil.copy2(BUILD_GRADLE, snapshot / "build.gradle")
+        shutil.copy2(MOD_SOURCE, snapshot / "ExtraUtilsMod.java")
+        return snapshot
+    except Exception:
+        shutil.rmtree(snapshot, ignore_errors=True)
+        raise
+
+
+def restore_update_state(snapshot: Path) -> None:
+    """Restore the dependency directory and generated version metadata."""
+
+    if LIB.exists():
+        shutil.rmtree(LIB)
+    shutil.copytree(snapshot / "lib", LIB)
+    shutil.copy2(snapshot / "build.gradle", BUILD_GRADLE)
+    shutil.copy2(snapshot / "ExtraUtilsMod.java", MOD_SOURCE)
+
+
 def asset_name(prefix: str, version: str, suffix: str) -> str:
     return f"{prefix}{version}{suffix}"
 
@@ -216,7 +240,7 @@ def check_release(
     latest_version = str(release["tag_name"])
     assets = release_assets(release)
     target_names = [asset_name(prefix, latest_version, suffix) for suffix in suffixes]
-    changed = False
+    changed = latest_version != version
 
     for name in target_names:
         asset = required_asset(assets, name, repository)
@@ -315,7 +339,7 @@ def check_eventhelper(current: str) -> Tuple[str, bool]:
         f"EventHelper-v{latest_version}.jar",
         f"EventHelper-v{latest_version}-sources.jar",
     ]
-    changed = False
+    changed = latest_version != current
     for name in target_names[:2]:
         asset = required_asset(assets, name, repository)
         if download_asset(asset, LIB / name):
@@ -344,7 +368,9 @@ def check_eventhelper(current: str) -> Tuple[str, bool]:
 
 
 def main() -> int:
+    snapshot: Optional[Path] = None
     try:
+        snapshot = snapshot_update_state()
         build_text = BUILD_GRADLE.read_text(encoding="utf-8")
         current = current_versions(build_text)
         requirement = f"EventHelper@[{EVENT_HELPER_MIN_VERSION},)"
@@ -408,9 +434,21 @@ def main() -> int:
         )
         print("dependency assets refreshed" if changed else "dependency assets are current")
         return 0
-    except UpdateError as exc:
-        print(f"dependency update failed: {exc}", file=sys.stderr)
+    except Exception as exc:
+        if snapshot is not None:
+            try:
+                restore_update_state(snapshot)
+            except OSError as restore_error:
+                print(f"dependency rollback failed: {restore_error}", file=sys.stderr)
+        if isinstance(exc, UpdateError):
+            message = str(exc)
+        else:
+            message = f"unexpected {type(exc).__name__}: {exc}"
+        print(f"dependency update failed: {message}", file=sys.stderr)
         return 1
+    finally:
+        if snapshot is not None:
+            shutil.rmtree(snapshot, ignore_errors=True)
 
 
 if __name__ == "__main__":

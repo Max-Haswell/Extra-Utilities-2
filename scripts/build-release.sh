@@ -11,13 +11,7 @@ rm -rf release
 # release asset was fetched and verified successfully first.
 python3 -B scripts/update-dependencies.py
 
-version_template=$(sed -n 's/^version = "\([^"]*\)"/\1/p' build.gradle | head -n 1)
-event_helper_version=$(sed -n "s/^    eventHelperVersion = '\([^']*\)'/\1/p" build.gradle | head -n 1)
-version=${version_template//\$\{eventHelperVersion\}/$event_helper_version}
-if [[ -z "$version" || "$version" == "$version_template" ]]; then
-    echo "Could not determine the resolved Extra Utilities version" >&2
-    exit 1
-fi
+version=$(scripts/resolve-release-version.sh)
 
 mkdir -p release
 
@@ -39,7 +33,6 @@ done
 python3 - "$version" <<'PY'
 import json
 import pathlib
-import re
 import sys
 import zipfile
 
@@ -48,15 +41,21 @@ for variant in ("client", "server"):
     path = pathlib.Path("release") / f"extrautilities-{version}-{variant}.jar"
     with zipfile.ZipFile(path) as jar:
         metadata = json.loads(jar.read("mcmod.info"))[0]
-        assert metadata["version"] == version, (path, metadata["version"])
+        if metadata.get("version") != version:
+            raise SystemExit(f"{path}: metadata version is {metadata.get('version')!r}, expected {version!r}")
         classes = [name for name in jar.namelist() if name.endswith(".class")]
         class_bytes = b"".join(jar.read(name) for name in classes)
         if variant == "client":
-            assert b"com/gamerforea/eventhelper" not in class_bytes, path
-            assert metadata["dependencies"] == [], metadata
+            if b"com/gamerforea/eventhelper" in class_bytes:
+                raise SystemExit(f"{path}: client contains EventHelper references")
+            if metadata.get("dependencies") != []:
+                raise SystemExit(f"{path}: unexpected client dependencies {metadata.get('dependencies')!r}")
         else:
-            assert metadata["dependencies"] == ["EventHelper@[1.13.8,)"]
-            assert b"com/gamerforea/eventhelper" in class_bytes, path
+            expected = ["EventHelper@[1.13.8,)"]
+            if metadata.get("dependencies") != expected:
+                raise SystemExit(f"{path}: dependencies are {metadata.get('dependencies')!r}, expected {expected!r}")
+            if b"com/gamerforea/eventhelper" not in class_bytes:
+                raise SystemExit(f"{path}: server is missing EventHelper references")
     print(f"verified {path}")
 PY
 

@@ -1,15 +1,21 @@
-# EventHelper 1.13.8 integration
+# EventHelper 1.13.8 compatibility baseline
 
-Extra Utilities 1.2.12 is built against the Minecraft 1.7.10 EventHelper release
-`1.7.10-1.13.8` from `Max-Haswell/EventHelper` (upstream commit
-`c27623a2eacfa769ea19cd5d767b76a327a0a480`). The checked-in source archive is
-`lib/EventHelper-v1.13.8-sources.jar`; the compile jar is named
-`lib/EventHelper-v1.13.8-dev.jar` and is not bundled into either Extra Utilities
+Extra Utilities 1.2.12 keeps EventHelper 1.13.8 as its server compatibility
+floor. The checked-in `lib/EventHelper-v1.13.8-*` files document the original
+Minecraft 1.7.10 integration baseline; release builds do not remain pinned to
+those files. `scripts/update-dependencies.py` checks the latest EventHelper
+release and the latest GTNH releases before every release build, then refreshes
+the temporary build workspace after verifying the published asset digests.
+
+EventHelper releases currently publish dev and runtime JARs but not a source
+JAR. When needed, the updater creates the matching source archive from the
+release tag so the API compatibility check always follows the dependency used
+by that build. The compile JAR is never bundled into either Extra Utilities
 artifact.
 
 ## API compatibility check
 
-The Extra Utilities integration uses the following 1.13.8 APIs:
+The Extra Utilities integration uses the following 1.13.8-compatible APIs:
 
 | Extra Utilities use | EventHelper 1.13.8 API | Result |
 | --- | --- | --- |
@@ -22,13 +28,15 @@ The Extra Utilities integration uses the following 1.13.8 APIs:
 | machine checks and NBT | `FakePlayerContainer.cantBreak`, `setProfile`, `readFromNBT`, `writeToNBT` | preserved |
 
 The server bridge calls those APIs directly, so the server variant is compile-checked
-against the 1.13.8 dev jar. Common classes do not contain EventHelper references.
+against the current dev jar after the updater has refreshed it. Common classes do not
+contain EventHelper references.
 The client bridge is a no-op protection implementation and does not load EventHelper.
 
 ## GTNH dependency set
 
-The 1.7.10 compile/runtime inputs are taken from the latest GTNewHorizons releases
-used by this branch:
+The checked-in 1.7.10 compile/runtime inputs are the baseline below. A release
+build obtains the latest matching assets from GitHub Releases and verifies each
+published SHA-256 before using it:
 
 | Dependency | Version | Compile artifact |
 | --- | --- | --- |
@@ -37,8 +45,9 @@ used by this branch:
 | NotEnoughItems | 2.9.32-GTNH | `NotEnoughItems-2.9.32-GTNH-dev.jar` |
 | ForgeMultipart | 2.0.1 | `ForgeMultipart-2.0.1-dev.jar` |
 
-The GTNH dependency workflow verifies each release SHA-256 value before
-replacing the local assets.
+`scripts/update-dependencies.py` performs the release-time verification and
+removes obsolete dependency JARs. CodeChickenLib is intentionally not part of
+the dependency set.
 
 ## Artifact contract
 
