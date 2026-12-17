@@ -15,6 +15,7 @@ if [[ "${SKIP_DEPENDENCY_UPDATE:-0}" != "1" ]]; then
 fi
 
 version=$(scripts/resolve-release-version.sh)
+release_label="v2"
 
 mkdir -p release
 
@@ -24,7 +25,7 @@ for variant in client server; do
     echo "== Building $variant artifact =="
     ./gradlew --no-daemon clean verifyVariantJar -PxuVariant="$variant"
     artifact="build/libs/extrautilities-${version}-${variant}.jar"
-    release_artifact="release/Extra.Utilities.2-v2-${variant}.jar"
+    release_artifact="release/Extra.Utilities.2-${release_label}-${variant}.jar"
     if [[ ! -f "$artifact" ]]; then
         echo "Gradle did not produce $artifact" >&2
         exit 1
@@ -34,15 +35,15 @@ for variant in client server; do
 
 done
 
-python3 - "$version" <<'PY'
+python3 - "$version" "$release_label" <<'PY'
 import json
 import pathlib
 import sys
 import zipfile
 
-version = sys.argv[1]
+version, release_label = sys.argv[1:]
 for variant in ("client", "server"):
-    path = pathlib.Path("release") / f"Extra.Utilities.2-v2-{variant}.jar"
+    path = pathlib.Path("release") / f"Extra.Utilities.2-{release_label}-{variant}.jar"
     with zipfile.ZipFile(path) as jar:
         metadata = json.loads(jar.read("mcmod.info"))[0]
         if metadata.get("version") != version:
