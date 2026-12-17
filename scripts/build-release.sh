@@ -21,12 +21,13 @@ for variant in client server; do
     echo "== Building $variant artifact =="
     ./gradlew --no-daemon clean verifyVariantJar -PxuVariant="$variant"
     artifact="build/libs/extrautilities-${version}-${variant}.jar"
+    release_artifact="release/Extra.Utilities.2-v1-${variant}.jar"
     if [[ ! -f "$artifact" ]]; then
         echo "Gradle did not produce $artifact" >&2
         exit 1
     fi
-    cp "$artifact" "release/"
-    unzip -tqq "$artifact"
+    cp "$artifact" "$release_artifact"
+    unzip -tqq "$release_artifact"
 
 done
 
@@ -38,7 +39,7 @@ import zipfile
 
 version = sys.argv[1]
 for variant in ("client", "server"):
-    path = pathlib.Path("release") / f"extrautilities-{version}-{variant}.jar"
+    path = pathlib.Path("release") / f"Extra.Utilities.2-v1-{variant}.jar"
     with zipfile.ZipFile(path) as jar:
         metadata = json.loads(jar.read("mcmod.info"))[0]
         if metadata.get("version") != version:

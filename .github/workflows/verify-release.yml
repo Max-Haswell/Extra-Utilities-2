@@ -54,14 +54,32 @@ jobs:
           set -euo pipefail
           version=$(scripts/resolve-release-version.sh)
           tag="extrautilities-${version}"
+          release_title='Extra Utilities 2 - v1'
+          client_asset='Extra.Utilities.2-v1-client.jar'
+          server_asset='Extra.Utilities.2-v1-server.jar'
+          client_path="release/${client_asset}"
+          server_path="release/${server_asset}"
+          notes='Minecraft 1.7.10 release. The client artifact does not require EventHelper; the server artifact requires EventHelper 1.13.8.'
+
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "Release $tag already exists; leaving it unchanged"
-            exit 0
+            gh release edit "$tag" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "$release_title"
+            gh release upload "$tag" \
+              --repo "$GITHUB_REPOSITORY" \
+              --clobber \
+              "$client_path" "$server_path"
+            while IFS= read -r asset; do
+              [[ -z "$asset" || "$asset" == "$client_asset" || "$asset" == "$server_asset" ]] && continue
+              gh release delete-asset "$tag" "$asset" \
+                --repo "$GITHUB_REPOSITORY" \
+                --yes
+            done < <(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
+          else
+            gh release create "$tag" \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "$release_title" \
+              --notes "$notes" \
+              "$client_path" "$server_path"
           fi
-          gh release create "$tag" \
-            --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" \
-            --title "Extra Utilities ${version}" \
-            --notes "Minecraft 1.7.10 release. The client artifact does not require EventHelper; the server artifact requires EventHelper 1.13.8." \
-            "release/extrautilities-${version}-client.jar" \
-            "release/extrautilities-${version}-server.jar"
