@@ -25,6 +25,21 @@ The server bridge calls those APIs directly, so the server variant is compile-ch
 against the 1.13.8 dev jar. Common classes do not contain EventHelper references.
 The client bridge is a no-op protection implementation and does not load EventHelper.
 
+## GTNH dependency set
+
+The 1.7.10 compile/runtime inputs are taken from the latest GTNewHorizons releases
+used by this branch:
+
+| Dependency | Version | Compile artifact |
+| --- | --- | --- |
+| EventHelper | 1.13.8 | `EventHelper-v1.13.8-dev.jar` |
+| CodeChicken Core | 1.5.2 | `CodeChickenCore-1.5.2-dev.jar` |
+| NotEnoughItems | 2.9.32-GTNH | `NotEnoughItems-2.9.32-GTNH-dev.jar` |
+| ForgeMultipart | 2.0.1 | `ForgeMultipart-2.0.1-dev.jar` |
+
+The GTNH dependency workflow verifies each release SHA-256 value before
+replacing the local assets.
+
 ## Artifact contract
 
 `-PxuVariant=client` produces a client jar with no EventHelper dependency in

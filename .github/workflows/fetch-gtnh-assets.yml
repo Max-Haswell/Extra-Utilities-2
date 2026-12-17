@@ -1,0 +1,91 @@
+name: Fetch latest GTNH dependency assets
+
+on:
+  push:
+    branches:
+      - arena/37828ce3-extra-utilities-2
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    if: ${{ github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, 'vendor latest GTNH dependency assets') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the current branch
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Fetch and verify latest GTNH 1.7.10 assets
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          fetch_asset() {
+            local url="$1"
+            local output="$2"
+            local sha256="$3"
+            curl --fail --location --retry 3 --silent --show-error "$url" --output "$output"
+            printf '%s  %s\n' "$sha256" "$output" | sha256sum --check --strict
+            unzip -tqq "$output"
+          }
+
+          fetch_asset \
+            'https://github.com/GTNewHorizons/CodeChickenCore/releases/download/1.5.2/CodeChickenCore-1.5.2-dev.jar' \
+            lib/CodeChickenCore-1.5.2-dev.jar \
+            ed75a03aa1c1dcf75e9c7cccfe7e6088a6dd325264970506c9f2148f53e43254
+          fetch_asset \
+            'https://github.com/GTNewHorizons/CodeChickenCore/releases/download/1.5.2/CodeChickenCore-1.5.2-sources.jar' \
+            lib/CodeChickenCore-1.5.2-sources.jar \
+            81644fe0a267bedc281a8c6f278fd1d3132dfe38bd1113d9edf98a47cab577c8
+          fetch_asset \
+            'https://github.com/GTNewHorizons/CodeChickenCore/releases/download/1.5.2/CodeChickenCore-1.5.2.jar' \
+            lib/CodeChickenCore-1.5.2.jar \
+            e392627e5850388e137d59e0695a3d98dc7a36e8f0001b7732fa489d94438193
+
+          fetch_asset \
+            'https://github.com/GTNewHorizons/NotEnoughItems/releases/download/2.9.32-GTNH/NotEnoughItems-2.9.32-GTNH-dev.jar' \
+            lib/NotEnoughItems-2.9.32-GTNH-dev.jar \
+            ef0297642c463ef706c80c443ef88c54d9eb69bf569be787b90db1b9feb3b6bd
+          fetch_asset \
+            'https://github.com/GTNewHorizons/NotEnoughItems/releases/download/2.9.32-GTNH/NotEnoughItems-2.9.32-GTNH-sources.jar' \
+            lib/NotEnoughItems-2.9.32-GTNH-sources.jar \
+            22b4b2e010a76be041d42cf33db4cf5dd521bf143164085a17ab97500e6ff8a3
+          fetch_asset \
+            'https://github.com/GTNewHorizons/NotEnoughItems/releases/download/2.9.32-GTNH/NotEnoughItems-2.9.32-GTNH.jar' \
+            lib/NotEnoughItems-2.9.32-GTNH.jar \
+            3399e9db02cb0e655c35ff4e8fe305449fa73a8a8a8afc0a41aaf717ef9ecec0
+
+          fetch_asset \
+            'https://github.com/GTNewHorizons/ForgeMultipart/releases/download/2.0.1/ForgeMultipart-2.0.1-dev.jar' \
+            lib/ForgeMultipart-2.0.1-dev.jar \
+            1d3f029ff33445e78437a0519d005835c4c123edd2c6cfd12e135bd16063754
+          fetch_asset \
+            'https://github.com/GTNewHorizons/ForgeMultipart/releases/download/2.0.1/ForgeMultipart-2.0.1-sources.jar' \
+            lib/ForgeMultipart-2.0.1-sources.jar \
+            f1b7856cd20c21b7b3d1e21cf8fadcec5badb3ad168c94b8e1c57f55472eec1a
+          fetch_asset \
+            'https://github.com/GTNewHorizons/ForgeMultipart/releases/download/2.0.1/ForgeMultipart-2.0.1.jar' \
+            lib/ForgeMultipart-2.0.1.jar \
+            5fbe908abd47e91353c77afa168bea79025d6f3626d7a2139f2c44f370513325
+
+          rm -f \
+            lib/CodeChickenCore-1.7.10-*.jar \
+            lib/NotEnoughItems-1.7.10-*.jar \
+            lib/ForgeMultipart-1.7.10-*.jar
+
+      - name: Commit the verified GTNH assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A lib
+          if ! git diff --cached --quiet; then
+            git commit -m 'chore: vendor latest GTNH dependency assets'
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi

@@ -26,6 +26,9 @@ apply plugin: 'forge'
 
 ext {
     eventHelperVersion = '1.13.8'
+    codeChickenCoreVersion = '1.5.2'
+    notEnoughItemsVersion = '2.9.32-GTNH'
+    forgeMultipartVersion = '2.0.1'
     xuVariant = (project.findProperty('xuVariant') ?: 'server').toString().toLowerCase(Locale.ROOT)
 }
 
@@ -69,10 +72,9 @@ dependencies {
     // EventHelper is intentionally compile-only: the server installs it as a
     // separate required mod, and the client artifact must not bundle it.
     compile name: "EventHelper-v${eventHelperVersion}-dev"
-    compile name: 'CodeChickenLib-1.7.10-1.1.3.140-dev'
-    compile name: 'CodeChickenCore-1.7.10-1.0.7.47-dev'
-    compile name: 'NotEnoughItems-1.7.10-1.0.5.120-dev'
-    compile name: 'ForgeMultipart-1.7.10-1.2.0.347-dev'
+    compile name: "CodeChickenCore-${codeChickenCoreVersion}-dev"
+    compile name: "NotEnoughItems-${notEnoughItemsVersion}-dev"
+    compile name: "ForgeMultipart-${forgeMultipartVersion}-dev"
     compile name: archivesBaseName + '-' + '1.2.12' + '-dev'
 }
 
