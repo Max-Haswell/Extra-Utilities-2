@@ -31,7 +31,7 @@ jobs:
 
       - name: Upload release artifacts
         if: ${{ success() }}
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: extrautilities-1.2.12-eh1.13.8
           path: release/*.jar
