@@ -12,7 +12,7 @@ fi
 
 ./scripts/build-release.sh
 version=$(scripts/resolve-release-version.sh)
-tag="extrautilities-${version}"
+tag="${version}"
 release_title="Extra Utilities 2 - ${version}"
 client_artifact="release/Extra.Utilities.2-v1-client.jar"
 server_artifact="release/Extra.Utilities.2-v1-server.jar"

@@ -58,7 +58,7 @@ jobs:
         run: |
           set -euo pipefail
           version=$(scripts/resolve-release-version.sh)
-          tag="extrautilities-${version}"
+          tag="${version}"
           release_title="Extra Utilities 2 - ${version}"
           client_asset='Extra.Utilities.2-v1-client.jar'
           server_asset='Extra.Utilities.2-v1-server.jar'
