@@ -25,7 +25,7 @@ repositories {
 apply plugin: 'forge'
 
 ext {
-    eventHelperVersion = '1.13.8'
+    eventHelperVersion = '1.13.11'
     codeChickenCoreVersion = '1.5.2'
     notEnoughItemsVersion = '2.9.32-GTNH'
     forgeMultipartVersion = '2.0.1'
