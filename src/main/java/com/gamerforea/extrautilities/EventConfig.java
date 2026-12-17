@@ -1,6 +1,5 @@
 package com.gamerforea.extrautilities;
 
-import com.gamerforea.eventhelper.util.FastUtils;
 import com.google.common.collect.Sets;
 import net.minecraft.entity.Entity;
 import net.minecraftforge.common.config.Configuration;
@@ -60,7 +59,7 @@ public final class EventConfig
 			{
 			}
 
-			Configuration cfg = FastUtils.getConfig("ExtraUtilities");
+			Configuration cfg = EventHelperHooks.getConfig("ExtraUtilities");
 			String c = CATEGORY_GENERAL;
 			readClassSet(cfg, "goldenLassoBlackList", c, "Чёрный список сущностей для Золотого лассо", goldenLassoBlackList, Entity.class);
 			readClassSet(cfg, "cursedEarthBlackList", c, "Чёрный список сущностей для Проклятой земли", cursedEarthBlackList, Entity.class);

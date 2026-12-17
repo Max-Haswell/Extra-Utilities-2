@@ -2,10 +2,9 @@ package com.rwtema.extrautils.tileentity;
 
 import cofh.api.energy.EnergyStorage;
 import cofh.api.energy.IEnergyHandler;
-import com.gamerforea.eventhelper.fake.FakePlayerContainer;
-import com.gamerforea.eventhelper.fake.FakePlayerContainerTileEntity;
-import com.gamerforea.eventhelper.util.EventUtils;
 import com.gamerforea.extrautilities.EventConfig;
+import com.gamerforea.extrautilities.EventHelperFakePlayerContainer;
+import com.gamerforea.extrautilities.EventHelperHooks;
 import com.gamerforea.extrautilities.ModUtils;
 import com.rwtema.extrautils.ExtraUtils;
 import com.rwtema.extrautils.ExtraUtilsMod;
@@ -50,7 +49,7 @@ public class TileEntityEnderThermicLavaPump extends TileFluidHandler implements 
 	private EnergyStorage cofhEnergy = new EnergyStorage(10000);
 
 	// TODO gamerforEA code start
-	public final FakePlayerContainer fake = new FakePlayerContainerTileEntity(ModUtils.profile, this);
+	public final EventHelperFakePlayerContainer fake = new EventHelperFakePlayerContainer(ModUtils.profile, this);
 	// TODO gamerforEA code end
 
 	@Override
@@ -174,7 +173,7 @@ public class TileEntityEnderThermicLavaPump extends TileFluidHandler implements 
 					// TODO gamerforEA code replace, old code:
 					// if (this.pump_y >= 0 && XUHelper.drainBlock(super.worldObj, x, this.pump_y, z, false) != null)
 					boolean deny = false;
-					deny |= EventConfig.enderPumpOnlyPrivate && !EventUtils.isInPrivate(this.worldObj, x, this.pump_y, z);
+					deny |= EventConfig.enderPumpOnlyPrivate && !EventHelperHooks.isInPrivate(this.worldObj, x, this.pump_y, z);
 					deny |= this.fake.cantBreak(x, this.pump_y, z);
 					if (!deny && this.pump_y >= 0 && XUHelper.drainBlock(this.worldObj, x, this.pump_y, z, false) != null)
 					// TODO gamerforEA code end
@@ -272,7 +271,7 @@ public class TileEntityEnderThermicLavaPump extends TileFluidHandler implements 
 						if (tile instanceof IFluidHandler)
 						{
 							// TODO gamerforEA code start
-							if (EventConfig.enderPumpOnlyPrivate && !EventUtils.isInPrivate(this.worldObj, x, y, z))
+							if (EventConfig.enderPumpOnlyPrivate && !EventHelperHooks.isInPrivate(this.worldObj, x, y, z))
 								continue;
 
 							if (this.fake.cantBreak(x, y, z))

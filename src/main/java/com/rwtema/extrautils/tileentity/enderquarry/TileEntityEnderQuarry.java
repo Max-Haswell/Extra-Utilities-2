@@ -2,10 +2,9 @@ package com.rwtema.extrautils.tileentity.enderquarry;
 
 import cofh.api.energy.EnergyStorage;
 import cofh.api.energy.IEnergyHandler;
-import com.gamerforea.eventhelper.fake.FakePlayerContainer;
-import com.gamerforea.eventhelper.fake.FakePlayerContainerTileEntity;
-import com.gamerforea.eventhelper.util.EventUtils;
 import com.gamerforea.extrautilities.EventConfig;
+import com.gamerforea.extrautilities.EventHelperFakePlayerContainer;
+import com.gamerforea.extrautilities.EventHelperHooks;
 import com.gamerforea.extrautilities.ModUtils;
 import com.rwtema.extrautils.EventHandlerEntityItemStealer;
 import com.rwtema.extrautils.ExtraUtils;
@@ -101,7 +100,7 @@ public class TileEntityEnderQuarry extends TileEntity implements IEnergyHandler
 	public static double[] powerMultipliers = { 1.0D, 1.0D, 1.5D, 5.0D, 20.0D, 80.0D, 1.0D, 1.5D, 2.0D, 1.0D, 0.0D, 0.0D, 0.0D, 0.0D, 0.0D, 0.0D };
 
 	// TODO gamerforEA code start
-	public final FakePlayerContainer fake = new FakePlayerContainerTileEntity(ModUtils.profile, this);
+	public final EventHelperFakePlayerContainer fake = new EventHelperFakePlayerContainer(ModUtils.profile, this);
 	// TODO gamerforEA code end
 
 	public TileEntityEnderQuarry()
@@ -485,7 +484,7 @@ public class TileEntityEnderQuarry extends TileEntity implements IEnergyHandler
 		if (block != Blocks.air && !this.worldObj.isAirBlock(x, y, z))
 		{
 			// TODO gamerforEA code start
-			if (EventConfig.enderQuarryOnlyPrivate && !EventUtils.isInPrivate(this.worldObj, x, y, z))
+			if (EventConfig.enderQuarryOnlyPrivate && !EventHelperHooks.isInPrivate(this.worldObj, x, y, z))
 				return false;
 
 			if (this.fake.cantBreak(x, y, z))
@@ -563,7 +562,7 @@ public class TileEntityEnderQuarry extends TileEntity implements IEnergyHandler
 	public boolean harvestBlock(Block block, int x, int y, int z, int meta, boolean replaceWithDirt, TileEntityEnderQuarry.DigType digType)
 	{
 		// TODO gamerforEA code start
-		if (EventConfig.enderQuarryOnlyPrivate && !EventUtils.isInPrivate(this.worldObj, x, y, z))
+		if (EventConfig.enderQuarryOnlyPrivate && !EventHelperHooks.isInPrivate(this.worldObj, x, y, z))
 			return false;
 
 		if (this.fake.cantBreak(x, y, z))

@@ -1,6 +1,6 @@
 package com.rwtema.extrautils.item;
 
-import com.gamerforea.eventhelper.util.EventUtils;
+import com.gamerforea.extrautilities.EventHelperHooks;
 import com.rwtema.extrautils.ChunkPos;
 import com.rwtema.extrautils.ExtraUtils;
 import com.rwtema.extrautils.ExtraUtilsMod;
@@ -104,7 +104,7 @@ public class ItemBuildersWand extends Item implements IItemMultiTransparency
 				break;
 
 			// TODO gamerforEA code start
-			if (EventUtils.cantBreak(player, temp.x, temp.y, temp.z))
+			if (EventHelperHooks.cantBreak(player, temp.x, temp.y, temp.z))
 				continue;
 			// TODO gamerforEA code end
 

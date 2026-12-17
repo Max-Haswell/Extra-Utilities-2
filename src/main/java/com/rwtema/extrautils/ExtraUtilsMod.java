@@ -9,7 +9,7 @@ import cpw.mods.fml.common.event.*;
 
 @Mod(modid = "ExtraUtilities",
 	 name = "ExtraUtilities",
-	 dependencies = "required-after:Forge@[10.13.2.1291,);after:ForgeMultipart@[1.2.0.336,);after:Baubles;after:ThermalFoundation;after:EE3;before:TConstruct@[1.7.10-1.8.5,)")
+	 dependencies = "required-after:Forge@[10.13.2.1291,);after:ForgeMultipart@[1.2.0.336,);after:Baubles;after:ThermalFoundation;after:EE3;before:TConstruct@[1.7.10-1.8.5,)" + ExtraUtilsModDependency.VALUE)
 public class ExtraUtilsMod
 {
 	public static final String modId = "ExtraUtilities";

@@ -1,0 +1,47 @@
+name: Fetch EventHelper 1.13.8 assets
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the current branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Fetch and verify the upstream release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --silent --show-error \
+            'https://github.com/Max-Haswell/EventHelper/releases/download/1.7.10-1.13.8/EventHelper-v1.13.8-dev.jar' \
+            --output lib/EventHelper-v1.13.8-dev.jar
+          curl --fail --location --retry 3 --silent --show-error \
+            'https://github.com/Max-Haswell/EventHelper/releases/download/1.7.10-1.13.8/EventHelper-v1.13.8.jar' \
+            --output lib/EventHelper-v1.13.8.jar
+          printf '%s  %s\n' \
+            'd001f0891577a937b6ef565774d7ff5180c792010fcd0d1af37d4bd63a6a841f' \
+            lib/EventHelper-v1.13.8-dev.jar \
+            '163363c8a0512bb31499818329c73cda90d048333f5628db57dbf3ba5d066e4a' \
+            lib/EventHelper-v1.13.8.jar \
+            | sha256sum --check --strict
+          unzip -tqq lib/EventHelper-v1.13.8-dev.jar
+          unzip -tqq lib/EventHelper-v1.13.8.jar
+
+      - name: Replace the old vendored names
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -f lib/EventHelper-1.7-dev.jar lib/EventHelper-1.7-dev-sources.jar
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A lib
+          git diff --cached --quiet || git commit -m 'chore: vendor EventHelper 1.13.8 assets'
+          git push origin "HEAD:${GITHUB_REF_NAME}"

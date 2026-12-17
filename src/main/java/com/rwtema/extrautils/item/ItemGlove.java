@@ -1,6 +1,6 @@
 package com.rwtema.extrautils.item;
 
-import com.gamerforea.eventhelper.util.EventUtils;
+import com.gamerforea.extrautilities.EventHelperHooks;
 import com.google.common.base.Throwables;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
@@ -153,7 +153,7 @@ public class ItemGlove extends ItemSword
 								int z = event.z;
 
 								// TODO gamerforEA code start
-								if (EventUtils.cantBreak(player, x, y, z))
+								if (EventHelperHooks.cantBreak(player, x, y, z))
 									return;
 								// TODO gamerforEA code end
 
@@ -229,7 +229,7 @@ public class ItemGlove extends ItemSword
 			if (i < 9 && i >= 0)
 			{
 				// TODO gamerforEA code start
-				if (EventUtils.cantBreak(player, x, y, z))
+				if (EventHelperHooks.cantBreak(player, x, y, z))
 					return false;
 				// TODO gamerforEA code end
 

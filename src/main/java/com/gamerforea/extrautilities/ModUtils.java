@@ -1,6 +1,5 @@
 package com.gamerforea.extrautilities;
 
-import com.gamerforea.eventhelper.util.FastUtils;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.FakePlayer;
@@ -15,7 +14,7 @@ public final class ModUtils
 	public static FakePlayer getModFake(World world)
 	{
 		if (player == null)
-			player = FastUtils.getFake(world, profile);
+			player = EventHelperHooks.getFake(world, profile);
 		else
 			player.worldObj = world;
 

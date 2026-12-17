@@ -1,7 +1,7 @@
 package com.rwtema.extrautils.item;
 
-import com.gamerforea.eventhelper.util.EventUtils;
 import com.gamerforea.extrautilities.EventConfig;
+import com.gamerforea.extrautilities.EventHelperHooks;
 import com.rwtema.extrautils.ExtraUtils;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -59,7 +59,7 @@ public class ItemGoldenLasso extends Item
 		// TODO gamerforEA code start
 		if (EventConfig.inList(EventConfig.goldenLassoBlackList, target))
 			return false;
-		if (EventUtils.cantDamage(player, target))
+		if (EventHelperHooks.cantDamage(player, target))
 			return false;
 		// TODO gamerforEA code end
 
