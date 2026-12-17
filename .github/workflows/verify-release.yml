@@ -60,8 +60,8 @@ jobs:
           version=$(scripts/resolve-release-version.sh)
           tag="${version}"
           release_title='Extra Utilities 2 - v2'
-          client_asset='Extra.Utilities.2-v1-client.jar'
-          server_asset='Extra.Utilities.2-v1-server.jar'
+          client_asset='Extra.Utilities.2-v2-client.jar'
+          server_asset='Extra.Utilities.2-v2-server.jar'
           client_path="release/${client_asset}"
           server_path="release/${server_asset}"
           notes_file=$(mktemp)
