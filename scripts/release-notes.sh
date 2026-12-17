@@ -5,18 +5,20 @@ commit=${1:-$(git rev-parse HEAD)}
 repository=${GITHUB_REPOSITORY:-Max-Haswell/Extra-Utilities-2}
 short_commit=${commit:0:7}
 commit_url="https://github.com/${repository}/commit/${commit}"
+fix_commit=$(git log --all --format='%H' -- src/main/java/com/rwtema/extrautils/block/BlockTradingPost.java | head -n 1)
+if [[ -z "$fix_commit" ]]; then
+    fix_commit=$commit
+fi
+fix_short_commit=${fix_commit:0:7}
+fix_commit_url="https://github.com/${repository}/commit/${fix_commit}"
 
 cat <<EOF
 ## Внесённые изменения
 
 | # | Описание изменений | Коммит |
 |---:|---|---|
-| 1 | Добавлены отдельные client и server варианты Extra Utilities 2 | [${short_commit}](${commit_url}) |
-| 2 | Обновлены EventHelper и GTNH dependency assets из GitHub Releases | [${short_commit}](${commit_url}) |
-| 3 | Для dependency assets выполняется проверка SHA-256 перед заменой | [${short_commit}](${commit_url}) |
-| 4 | CodeChickenLib исключён, клиентская сборка не содержит EventHelper | [${short_commit}](${commit_url}) |
-| 5 | Серверная сборка сохраняет требование EventHelper@[1.13.8,) | [${short_commit}](${commit_url}) |
-| 6 | Trading Post использует существующую vanilla-текстуру planks_oak вместо отсутствующего planks.png | [${short_commit}](${commit_url}) |
+| 1 | Исправлена регистрация текстуры Trading Post: вместо отсутствующего \`planks.png\` используется существующий vanilla-спрайт \`planks_oak\` | [${fix_short_commit}](${fix_commit_url}) |
+| 2 | Выпущена версия мода \`1.2.13-eh1.13.11\` с исправлением предупреждения о ресурсе | [${short_commit}](${commit_url}) |
 
 ## Установка
 
