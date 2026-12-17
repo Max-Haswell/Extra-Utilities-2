@@ -8,10 +8,78 @@ import net.minecraft.world.IBlockAccess;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 
 // TODO gamerforEA tiny optimizations
 public class PipeCrossOver extends PipeBase
 {
+	private static final int MAX_CONNECTION_QUERY_DEPTH = 256;
+	private static final ThreadLocal<Set<ConnectionQuery>> CONNECTION_QUERIES = new ThreadLocal<>();
+
+	private static final class ConnectionQuery
+	{
+		private final IBlockAccess world;
+		private final int x;
+		private final int y;
+		private final int z;
+		private final ForgeDirection direction;
+		private final boolean output;
+
+		private ConnectionQuery(IBlockAccess world, int x, int y, int z, ForgeDirection direction, boolean output)
+		{
+			this.world = world;
+			this.x = x;
+			this.y = y;
+			this.z = z;
+			this.direction = direction;
+			this.output = output;
+		}
+
+		@Override
+		public boolean equals(Object object)
+		{
+			if (this == object)
+				return true;
+			if (!(object instanceof ConnectionQuery))
+				return false;
+
+			ConnectionQuery that = (ConnectionQuery) object;
+			return this.world == that.world && this.x == that.x && this.y == that.y && this.z == that.z && this.direction == that.direction && this.output == that.output;
+		}
+
+		@Override
+		public int hashCode()
+		{
+			int result = System.identityHashCode(this.world);
+			result = 31 * result + this.x;
+			result = 31 * result + this.y;
+			result = 31 * result + this.z;
+			result = 31 * result + this.direction.ordinal();
+			return 31 * result + (this.output ? 1 : 0);
+		}
+	}
+
+	private static Set<ConnectionQuery> startConnectionQuery(ConnectionQuery query)
+	{
+		Set<ConnectionQuery> queries = CONNECTION_QUERIES.get();
+		if (queries == null)
+		{
+			queries = new HashSet<>();
+			CONNECTION_QUERIES.set(queries);
+		}
+		if (queries.size() >= MAX_CONNECTION_QUERY_DEPTH || !queries.add(query))
+			return null;
+		return queries;
+	}
+
+	private static void finishConnectionQuery(ConnectionQuery query, Set<ConnectionQuery> queries)
+	{
+		queries.remove(query);
+		if (queries.isEmpty())
+			CONNECTION_QUERIES.remove();
+	}
+
 	public PipeCrossOver()
 	{
 		super("Crossover");
@@ -63,12 +131,24 @@ public class PipeCrossOver extends PipeBase
 		if (dir == ForgeDirection.UNKNOWN)
 			return false;
 
-		ForgeDirection dirOpposite = dir.getOpposite();
-		IPipe pipe = TNHelper.getPipe(world, x + dirOpposite.offsetX, y + dirOpposite.offsetY, z + dirOpposite.offsetZ);
-		if (pipe == null)
+		ConnectionQuery query = new ConnectionQuery(world, x, y, z, dir, true);
+		Set<ConnectionQuery> queries = startConnectionQuery(query);
+		if (queries == null)
 			return false;
 
-		return pipe.getPipeType().equals(this.getPipeType()) || pipe.canOutput(world, x + dirOpposite.offsetX, y + dirOpposite.offsetY, z + dirOpposite.offsetZ, dir);
+		try
+		{
+			ForgeDirection dirOpposite = dir.getOpposite();
+			IPipe pipe = TNHelper.getPipe(world, x + dirOpposite.offsetX, y + dirOpposite.offsetY, z + dirOpposite.offsetZ);
+			if (pipe == null)
+				return false;
+
+			return pipe.getPipeType().equals(this.getPipeType()) || pipe.canOutput(world, x + dirOpposite.offsetX, y + dirOpposite.offsetY, z + dirOpposite.offsetZ, dir);
+		}
+		finally
+		{
+			finishConnectionQuery(query, queries);
+		}
 	}
 
 	@Override
@@ -77,12 +157,24 @@ public class PipeCrossOver extends PipeBase
 		if (dir == ForgeDirection.UNKNOWN)
 			return false;
 
-		ForgeDirection dirOpposite = dir.getOpposite();
-		IPipe pipe = TNHelper.getPipe(world, x + dirOpposite.offsetX, y + dirOpposite.offsetY, z + dirOpposite.offsetZ);
-		if (pipe == null)
-			return super.shouldConnectToTile(world, x, y, z, dirOpposite);
+		ConnectionQuery query = new ConnectionQuery(world, x, y, z, dir, false);
+		Set<ConnectionQuery> queries = startConnectionQuery(query);
+		if (queries == null)
+			return false;
 
-		return pipe.getPipeType().equals(this.getPipeType()) || pipe.canInput(world, x + dirOpposite.offsetX, y + dirOpposite.offsetY, z + dirOpposite.offsetZ, dir);
+		try
+		{
+			ForgeDirection dirOpposite = dir.getOpposite();
+			IPipe pipe = TNHelper.getPipe(world, x + dirOpposite.offsetX, y + dirOpposite.offsetY, z + dirOpposite.offsetZ);
+			if (pipe == null)
+				return super.shouldConnectToTile(world, x, y, z, dirOpposite);
+
+			return pipe.getPipeType().equals(this.getPipeType()) || pipe.canInput(world, x + dirOpposite.offsetX, y + dirOpposite.offsetY, z + dirOpposite.offsetZ, dir);
+		}
+		finally
+		{
+			finishConnectionQuery(query, queries);
+		}
 	}
 
 	@Override

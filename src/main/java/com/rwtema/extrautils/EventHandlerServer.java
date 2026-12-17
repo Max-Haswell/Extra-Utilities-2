@@ -56,11 +56,14 @@ import ru.pa4ok.extrautilities.ExtendedEntityLivingBase;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 public class EventHandlerServer
 {
 	public static String debug = "";
-	public static List<int[]> magnumTorchRegistry = new ArrayList<>();
+	// Torch blocks can register/unregister while spawn and teleport events are being dispatched.
+	// A copy-on-write list keeps those read-heavy event paths from failing with a CME.
+	public static List<int[]> magnumTorchRegistry = new CopyOnWriteArrayList<>();
 	private String silverName = "nuggetSilver";
 
 	public static boolean isInRangeOfTorch(Entity entity)
