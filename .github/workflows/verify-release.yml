@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -27,9 +27,32 @@ jobs:
           cache: gradle
 
       - name: Build and verify both variants
-        run: ./scripts/build-release.sh
+        id: build
+        shell: bash
+        run: |
+          set -o pipefail
+          ./scripts/build-release.sh 2>&1 | tee ci-build.log
+
+      - name: Preserve build diagnostics for a failed run
+        if: ${{ failure() && steps.build.conclusion == 'failure' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo "Build failed for ${GITHUB_SHA}"
+            echo
+            tail -300 ci-build.log
+          } > ci-build-failure.log
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add ci-build-failure.log
+          if ! git diff --cached --quiet; then
+            git commit -m 'ci: record release build diagnostics'
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
 
       - name: Upload release artifacts
+        if: ${{ success() }}
         uses: actions/upload-artifact@v4
         with:
           name: extrautilities-1.2.12-eh1.13.8
