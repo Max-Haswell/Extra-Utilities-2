@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -44,3 +44,24 @@ jobs:
           name: ${{ steps.release_name.outputs.name }}
           path: release/*.jar
           if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: ${{ success() }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(scripts/resolve-release-version.sh)
+          tag="extrautilities-${version}"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $tag already exists; leaving it unchanged"
+            exit 0
+          fi
+          gh release create "$tag" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Extra Utilities ${version}" \
+            --notes "Minecraft 1.7.10 release. The client artifact does not require EventHelper; the server artifact requires EventHelper 1.13.8." \
+            "release/extrautilities-${version}-client.jar" \
+            "release/extrautilities-${version}-server.jar"
