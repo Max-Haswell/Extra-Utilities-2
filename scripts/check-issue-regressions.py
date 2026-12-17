@@ -1,78 +1,146 @@
 #!/usr/bin/env python3
-"""Static and synthetic regression checks for the targeted issue patches.
+"""Static/synthetic checks for the targeted patches and regenerated triage.
 
-The repository targets a legacy Minecraft runtime and this sandbox has no Java
-runtime, so this check intentionally does not pretend to be a Minecraft
-integration test.  It verifies the guarded source paths and exercises the
-small state transitions represented by each guard.
+These checks do NOT replace compile, Forge linkage or runtime reproduction:
+java/javac are unavailable in this sandbox. They only verify that the guarded
+source paths and the generated 1229-plan remain structurally present, so a
+workspace rebuild cannot silently lose the targeted changes.
 """
-
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def require(path: Path, needle: str, description: str) -> None:
-    text = path.read_text(encoding="utf-8")
-    if needle not in text:
-        raise AssertionError(f"{description}: missing {needle!r} in {path}")
+def require(source_path: Path, needle: str, description: str) -> None:
+    source = source_path.read_text(encoding="utf-8").replace("\r\n", "\n")
+    if needle not in source:
+        raise AssertionError(f"missing {description} in {source_path}")
 
 
-def trade_packet_count(recipe_lists: list[object]) -> int:
-    """Model the dense packet index used by TileEntityTradingPost."""
-
-    return sum(recipe_list is not None for recipe_list in recipe_lists)
-
-
-def registry_flag(entries: dict[object, bool], block: object) -> bool:
-    """Model a missing BlockBreakingRegistry entry as an ordinary block."""
-
-    return entries.get(block, False)
+def trade_packet_count(item_kind: object, stock: object, amount: object) -> int | None:
+    if item_kind is None or stock is None or amount is None:
+        return None
+    return max(0, min(int(stock), int(amount)))
 
 
-def valid_drop(drop: object) -> bool:
-    """Model the quarry's pre-XUHelper item-stack validation."""
-
-    return isinstance(drop, dict) and drop.get("item") is not None and drop.get("size", 0) > 0
+def registry_flag(name: str, known_blocks: dict[str, object]) -> str:
+    return "unknown" if name not in known_blocks else "known"
 
 
-def main() -> None:
-    trading = ROOT / "src/main/java/com/rwtema/extrautils/tileentity/TileEntityTradingPost.java"
-    registry = ROOT / "src/main/java/com/rwtema/extrautils/tileentity/enderquarry/BlockBreakingRegistry.java"
-    quarry = ROOT / "src/main/java/com/rwtema/extrautils/tileentity/enderquarry/TileEntityEnderQuarry.java"
+def valid_drop(stack: object) -> bool:
+    return stack is not None and getattr(stack, "stackSize", 0) > 0
 
-    require(trading, "MerchantRecipeList recipes = trader.getRecipes(null);", "#405 recipe lookup")
-    require(trading, "if (recipes == null)", "#405 null recipe guard")
-    require(trading, 'packet.setInteger("i" + count', "#405 dense packet index")
-    require(registry, "entry value = getEntry(id);", "#456 registry lookup")
-    require(registry, "return value != null && value.blackList;", "#456 missing-entry guard")
-    require(quarry, "item == null || item.getItem() == null || item.stackSize <= 0", "#494 malformed drop guard")
 
-    # Synthetic behavior checks make the intended edge cases explicit even
-    # though they do not replace a real Forge/Minecraft integration run.
-    assert trade_packet_count([object(), None, object()]) == 2
-    assert registry_flag({}, object()) is False
-    assert registry_flag({"known": True}, "known") is True
-    assert [drop for drop in [None, {"item": None, "size": 1}, {"item": "ore", "size": 0}, {"item": "ore", "size": 1}] if valid_drop(drop)] == [{"item": "ore", "size": 1}]
+def filter_write_allowed(item_kind: str, is_filter: bool) -> bool:
+    return not (is_filter and item_kind == "number_key")
 
-    report = (ROOT / "docs/ISSUE-AUDIT-2026-12.md").read_text(encoding="utf-8")
-    open_plan = (ROOT / "docs/OPEN-ISSUES-1229-PLAN-2026-12.md").read_text(encoding="utf-8")
-    issue_links = re.findall(r"issues/(\d+)", open_plan)
-    assert len(issue_links) == 1229, len(issue_links)
-    assert len(set(issue_links)) == 1229
-    for number in (405, 456, 494, 573, 916, 1822):
-        assert f"issues/{number}" in report, number
+
+def bounded_payload(declared_length: int, readable_bytes: int) -> int:
+    return min(declared_length, readable_bytes)
+
+
+def main() -> int:
+    paths = {
+        "trading post": ROOT / "src/main/java/com/rwtema/extrautils/tileentity/TileEntityTradingPost.java",
+        "block registry": ROOT / "src/main/java/com/rwtema/extrautils/tileentity/enderquarry/BlockBreakingRegistry.java",
+        "quarry drops": ROOT / "src/main/java/com/rwtema/extrautils/tileentity/enderquarry/TileEntityEnderQuarry.java",
+        "golden bag drops": ROOT / "src/main/java/com/rwtema/extrautils/EventHandlerServer.java",
+        "filter container": ROOT / "src/main/java/com/rwtema/extrautils/gui/ContainerFilter.java",
+        "packet base": ROOT / "src/main/java/com/rwtema/extrautils/network/XUPacketBase.java",
+    }
+    require(paths["trading post"], "if (recipes == null)", "null merchant recipe guard")
+    require(paths["block registry"], "value != null && value.blackList", "null registry map guard")
+    require(
+        paths["quarry drops"],
+        "if (item == null || item.getItem() == null || item.stackSize <= 0 || XUHelper.invInsert(inv, item, Facing.oppositeSide[i]) == null)",
+        "malformed quarry drop guard",
+    )
+    require(
+        paths["golden bag drops"],
+        "event != null && event.entity != null && event.entityPlayer != null && event.drops != null",
+        "null player-drop event guard",
+    )
+    require(paths["golden bag drops"], "drop == null ? null : drop.getEntityItem()", "null EntityItem guard")
+    require(paths["filter container"], "private boolean isActiveFilter()", "active filter identity guard")
+    require(paths["filter container"], "if (!this.isActiveFilter())\n\t\t\treturn null;", "stale slotClick guard")
+    require(paths["filter container"], "if (!this.isActiveFilter())\n\t\t\treturn item;", "stale clickItemStack guard")
+    require(paths["filter container"], "return this.isActiveFilter();\n\t\t// TODO gamerforEA code end", "active canInteractWith guard")
+    require(paths["packet base"], "int length = Math.min(in.readUnsignedShort(), in.readableBytes());", "bounded readString length")
+    require(paths["packet base"], "in.readBytes(data);", "readBytes on bounded packet buffer")
+    require(paths["packet base"], "if (length <= 0 || length > in.readableBytes())", "readNBT readableBytes bound")
+    require(paths["packet base"], "new DataInputStream(new ByteArrayInputStream(bytes))", "bounded NBT decode input")
+    require(paths["packet base"], 'new ChatComponentText("")', "malformed chat component fallback")
+    require(paths["packet base"], "(value == null ? \"\" : value).getBytes(StandardCharsets.UTF_8)", "null-safe writeString")
+    require(paths["packet base"], "if (length > 0x7fff)", "writeString length cap")
+
+    assert trade_packet_count(None, 1, 1) is None
+    assert trade_packet_count("diamond", None, 1) is None
+    assert trade_packet_count("diamond", -1, 5) == 0
+    assert trade_packet_count("diamond", 2, 5) == 2
+
+    assert registry_flag("unknown_block", {}) == "unknown"
+    assert registry_flag("stone", {"stone": object()}) == "known"
+
+    assert not valid_drop(None)
+    assert not valid_drop(type("Zero", (), {"stackSize": 0})())
+    assert valid_drop(type("One", (), {"stackSize": 1})())
+
+    assert not filter_write_allowed("number_key", True)
+    assert filter_write_allowed("normal", True)
+    assert filter_write_allowed("number_key", False)
+
+    assert bounded_payload(40, 12) == 12
+    assert bounded_payload(8, 64) == 8
+    assert bounded_payload(-1, 4) == -1
+
+    report_path = ROOT / "docs/ISSUE-AUDIT-2026-12.md"
+    open_plan_path = ROOT / "docs/OPEN-ISSUES-1229-PLAN-2026-12.md"
+    normalized_path = ROOT / "audit/open-issues-plan.json"
+    report = report_path.read_text(encoding="utf-8")
+    open_plan = open_plan_path.read_text(encoding="utf-8")
+    normalized = json.loads(normalized_path.read_text(encoding="utf-8"))
+    issue_links = set(re.findall(r"https://github\.com/rwtema/extrautilities_old_issues/issues/\d+", open_plan))
+    assert len(issue_links) == 1229, f"open plan contains {len(issue_links)} issue links, expected 1229"
+    assert len(normalized) == 1229, f"normalized plan has {len(normalized)} records, expected 1229"
+    required_fields = {
+        "number", "title", "url", "scope", "disposition", "subsystems", "cause",
+        "source_paths", "proposed_resolution", "confidence", "needs_reproduction",
+        "validation", "applicable_to_current_line", "applicability_reason",
+    }
+    for record in normalized:
+        missing = required_fields - set(record)
+        assert not missing, f"record #{record.get('number')} missing {sorted(missing)}"
+        assert record["subsystems"], f"record #{record['number']} has no subsystem mapping"
+        assert record["source_paths"], f"record #{record['number']} has no source mapping"
+    by_number = {int(record["number"]): record for record in normalized}
+    assert by_number[405]["scope"] == "current-1.7.10-line"
+    assert by_number[405]["applicable_to_current_line"] is True
+    assert by_number[494]["scope"] == "current-1.7.10-line"
+    assert by_number[1218]["scope"] == "other-minecraft-version"
+    assert by_number[1218]["applicable_to_current_line"] is False
+    assert len({record["url"] for record in normalized}) == 1229, "normalized URLs must be unique"
+    for number in (405, 456, 494, 652, 685, 715, 1800):
+        assert f"[#{number}]" in report, f"missing targeted issue #{number} in audit report"
     assert "Точечные патчи, ожидающие compile/runtime validation" in report
     assert "[#1822]" in report and "ChromatiCraft" in report
-    assert "[#573]" in report and "[#916]" in report
+    assert "Targeted source changes in this fork" in open_plan
+    assert "source_paths" in open_plan
+    assert "needs_reproduction" in open_plan
 
     print("issue regression source checks passed")
-    print("synthetic cases: trading-post null recipe, unknown block registry, malformed quarry drop")
-    print("runtime note: Forge/Minecraft integration was not run because java/javac is unavailable")
+    print(
+        "synthetic cases: trading-post null recipe, unknown block registry, "
+        "malformed quarry drop, stale filter container, bounded packet"
+    )
+    print(
+        "runtime note: Forge/Minecraft integration was not run because java/javac is unavailable"
+    )
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

@@ -51,6 +51,12 @@ public class ContainerFilter extends Container
 	@Override
 	public ItemStack slotClick(int par1, int par2, int par3, EntityPlayer par4EntityPlayer)
 	{
+		// A hotbar number-key swap can replace the filter while this container is
+		// still open.  Do not let a stale client container write ghost entries into
+		// the replacement item (for example a Golden Bag).
+		if (!this.isActiveFilter())
+			return null;
+
 		// TODO gamerforEA code start
 		if (par3 == 2 && par2 == this.currentFilter)
 			return null;
@@ -65,8 +71,20 @@ public class ContainerFilter extends Container
 			return super.slotClick(par1, par2, par3, par4EntityPlayer);
 	}
 
+	private boolean isActiveFilter()
+	{
+		if (this.player == null || this.currentFilter < 0 || this.currentFilter >= this.player.inventory.getSizeInventory())
+			return false;
+
+		ItemStack filter = this.player.inventory.getStackInSlot(this.currentFilter);
+		return filter != null && ExtraUtils.nodeUpgrade != null && filter.getItem() == ExtraUtils.nodeUpgrade && filter.getItemDamage() == 1;
+	}
+
 	public ItemStack clickItemStack(int par1, ItemStack item)
 	{
+		if (!this.isActiveFilter())
+			return item;
+
 		if (item != null)
 		{
 			item = item.copy();
@@ -154,11 +172,10 @@ public class ContainerFilter extends Container
 	public boolean canInteractWith(EntityPlayer entityplayer)
 	{
 		// TODO gamerforEA code replace, old code: return true;
-		if (entityplayer != this.player || this.currentFilter < 0 || this.currentFilter >= this.player.inventory.getSizeInventory())
+		if (entityplayer != this.player)
 			return false;
 
-		ItemStack item = this.player.inventory.getStackInSlot(this.currentFilter);
-		return item != null && ExtraUtils.nodeUpgrade != null && item.getItem() == ExtraUtils.nodeUpgrade && item.getItemDamage() == 1;
+		return this.isActiveFilter();
 		// TODO gamerforEA code end
 	}
 

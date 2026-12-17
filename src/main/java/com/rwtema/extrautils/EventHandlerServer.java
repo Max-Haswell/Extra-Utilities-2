@@ -430,7 +430,7 @@ public class EventHandlerServer
 	@SubscribeEvent
 	public void captureGoldenBagDrop(PlayerDropsEvent event)
 	{
-		if (ExtraUtils.goldenBag != null)
+		if (ExtraUtils.goldenBag != null && event != null && event.entity != null && event.entityPlayer != null && event.drops != null)
 			if (!event.entity.getEntityData().getCompoundTag("PlayerPersisted").hasKey("XU|GoldenBags"))
 			{
 				int j = 0;
@@ -438,7 +438,8 @@ public class EventHandlerServer
 
 				for (int i = 0; i < event.drops.size(); ++i)
 				{
-					ItemStack item = event.drops.get(i).getEntityItem();
+					EntityItem drop = event.drops.get(i);
+					ItemStack item = drop == null ? null : drop.getEntityItem();
 					if (item != null && item.getItem() == ExtraUtils.goldenBag && ItemGoldenBag.isMagic(item))
 					{
 						NBTTagCompound tags = new NBTTagCompound();

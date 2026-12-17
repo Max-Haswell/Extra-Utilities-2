@@ -29,12 +29,35 @@ REPORT = ROOT / "docs" / "ISSUE-AUDIT-2026-12.md"
 # The maintained fork is the 1.7.10 / Extra Utilities 1.2.x code line.  These
 # expressions intentionally classify explicit reports, not assumptions based
 # only on issue number or creation date.
-CURRENT_RE = re.compile(
-    r"\b1\.7\.10\b|\b1\.2\.[0-9]+\b|forge\s*10\.13|minecraft\s+version\s*:\s*1\.7",
+# Narrow, version-scoped evidence only: a bare "1.7.10" word (for example a
+# Forge version) is not evidence that the report is about the maintained
+# 1.7.10 line. Explicit Minecraft/ExU 1.2.x statements are treated as current
+# line; anything else is left to the other scope rules below.
+MC_VERSION_RE = re.compile(
+    r"minecraft(?: version)?\s*[:=]?\s*1\.7\.10|"
+    r"\b(?:running|using|playing on|mc)\s*1\.7\.10|"
+    r"\bmc\s*[:=]?\s*1\.7\.10|"
+    r"extra utilities(?: version)?\s*[:=]?\s*1\.2\.[0-9]+|"
+    r"\bexu\s*[:=]?\s*1\.2\.[0-9]+",
     re.IGNORECASE,
 )
+EXU_CURRENT_VERSION_RE = re.compile(
+    r"extra utilities(?: version)?\s*[:=]?\s*1\.2\.[0-9]+|\bexu\s*[:=]?\s*1\.2\.[0-9]+",
+    re.IGNORECASE,
+)
+# Other-version evidence must be Minecraft-contextual: bare mod version
+# numbers in crash-report mod lists (for example NEIAddons 1.12.3.11,
+# launchwrapper-1.11.jar or Mystery-Doors-Mod-1.7.2&1.7.10.jar) are not
+# evidence that the report targets another Minecraft line. Only explicit
+# Minecraft/ExU 2 statements count as other-line evidence.
 OTHER_MC_RE = re.compile(
-    r"\b1\.7\.(?!10\b)[0-9]+\b|\b1\.(?:8\.9|9\.4|10\.2|11(?:\.2)?|12(?:\.[0-9]+)?|13(?:\.[0-9]+)?|14(?:\.[0-9]+)?|15(?:\.[0-9]+)?|16(?:\.[0-9]+)?|17(?:\.[0-9]+)?|18(?:\.[0-9]+)?|19(?:\.[0-9]+)?|20(?:\.[0-9]+)?)\b|extrautils\s*2|extra\s+utilities\s*2",
+    r"(?:minecraft(?:\s+version)?|mc\s+version)\s*[:=]?\s*"
+    r"(?:1\.(?:8|9|10|11|12|13|14|15|16|17|18|19|20|21)|1\.7\.(?!10\b)\d+)\b|"
+    r"\bmc\s*[:=]\s*"
+    r"(?:1\.(?:8|9|10|11|12|13|14|15|16|17|18|19|20|21)|1\.7\.(?!10\b)\d+)\b|"
+    r"(?:playing|running|using)\s+(?:on\s+)?(?:mc|minecraft)\s*[:=]?\s*"
+    r"(?:1\.(?:8|9|10|11|12|13|14|15|16|17|18|19|20|21)|1\.7\.(?!10\b)\d+)\b|"
+    r"extra ?utilities (?:2|ii)\b|\bexu ?2\b|\bexu2\b",
     re.IGNORECASE,
 )
 HIGH_SIGNAL_RE = re.compile(
@@ -61,7 +84,7 @@ AREAS = {
 MANUAL: Dict[int, Dict[str, str]] = {
     405: {
         "classification": "targeted-patch-needs-validation",
-        "reason": "The archived NPE reaches TileEntityTradingPost.getTradePacket; the 1.2.12 overlay still dereferences a null merchant recipe list.",
+        "reason": "The archived NPE reaches TileEntityTradingPost.getTradePacket; the historical 1.2.12 path dereferenced a null merchant recipe list.",
         "code": "src/main/java/com/rwtema/extrautils/tileentity/TileEntityTradingPost.java",
     },
     456: {
@@ -139,6 +162,31 @@ MANUAL: Dict[int, Dict[str, str]] = {
         "reason": "The report is for Extra Utilities 2 on Minecraft 1.10.2 and the Quantum Quarry, not this 1.7.10 source line.",
         "code": "",
     },
+    652: {
+        "classification": "targeted-patch-needs-validation",
+        "reason": "The archived NPE reaches EventHandlerServer.captureGoldenBagDrop; the drop path now checks the event, entity, player and drops before dereferencing EntityItem.",
+        "code": "src/main/java/com/rwtema/extrautils/EventHandlerServer.java",
+    },
+    685: {
+        "classification": "already-fixed",
+        "reason": "PipeFilter and PipeCrossOver already use bounded connection-query depth and a recursion guard; keep the existing coverage and add regression checks for the reported loop.",
+        "code": "src/main/java/com/rwtema/extrautils/tileentity/transfernodes/pipes/PipeCrossOver.java",
+    },
+    715: {
+        "classification": "targeted-patch-needs-validation",
+        "reason": "The reported oversized chat packet now takes a bounded readString/readNBT path with an empty-string/empty-NBT fallback; Forge packet linkage still needs runtime confirmation.",
+        "code": "src/main/java/com/rwtema/extrautils/network/XUPacketBase.java",
+    },
+    712: {
+        "classification": "version-gate",
+        "reason": "The 1.2.12 binary overlay supplies a 3-argument IForgeBlock, while the current source supplies a 2-argument override; build the current v1.2.x artifact and reproduce before changing either interface.",
+        "code": "src/main/java/com/rwtema/extrautils/ExtraUtilsMod.java",
+    },
+    1800: {
+        "classification": "targeted-patch-needs-validation",
+        "reason": "The hotbar number-key swap leaves ContainerFilter bound to the replaced item; slotClick, clickItemStack and canInteractWith now revalidate the current filter before writing.",
+        "code": "src/main/java/com/rwtema/extrautils/gui/ContainerFilter.java",
+    },
 }
 
 
@@ -165,12 +213,19 @@ def version_evidence_for(issue: Mapping[str, Any]) -> str:
 
 
 def scope_for(issue: Mapping[str, Any]) -> str:
+    """Classify only explicit version evidence from the report text.
+
+    A bare "1.7.10" word (Forge, a mod list line, a filename) is not evidence
+    that the report is about the maintained 1.7.10 line; mixed evidence is
+    reported as `mixed-version-evidence` only when both lines are explicit.
+    """
     text = version_evidence_for(issue)
-    old = bool(CURRENT_RE.search(text))
+    explicit_current = bool(MC_VERSION_RE.search(text))
+    exu_current = bool(EXU_CURRENT_VERSION_RE.search(text))
     modern = bool(OTHER_MC_RE.search(text))
-    if old and modern:
-        return "mixed-version-evidence"
-    if old:
+    if explicit_current or exu_current:
+        if modern:
+            return "mixed-version-evidence"
         return "current-1.7.10-line"
     if modern:
         return "other-minecraft-version"
@@ -281,11 +336,14 @@ def build_report(issues: list[Mapping[str, Any]], records: list[Dict[str, Any]])
         *[(f"[#{r['number']}]({r['url']})", r["manual_reason"], f"`{r['code_path']}`") for r in targeted],
     ]))
     out.append("")
-    out.append("Эти три reports имеют прямое соответствие между стеком и текущим кодовым путём. Патчи являются targeted source changes, но остаются неподтверждёнными до compile/runtime validation:")
+    out.append(f"Эти {len(targeted)} reports имеют прямое соответствие между стеком и текущим кодовым путём. Патчи являются targeted source changes, но остаются неподтверждёнными до compile/runtime validation:")
     out.append("")
     out.append("- **#405**: null `MerchantRecipeList` у совместимого merchant больше не разрывает соединение; invalid entries пропускаются, а индекс packet entries остаётся плотным.")
     out.append("- **#456**: отсутствующая запись в `BlockBreakingRegistry.entries` теперь означает обычный block, а не `NullPointerException` при тике Ender Quarry.")
     out.append("- **#494**: quarry удаляет malformed/null/empty drops до вызова `XUHelper.invInsert`, где старый stack доходил до `ItemStack.getMaxStackSize` и падал.")
+    out.append("- **#652**: `captureGoldenBagDrop` проверяет event/entity/player/drops и null `EntityItem` до чтения `getEntityItem()`; event-ordering с SoulBound/OpenBlocks/Witchery остаётся на runtime validation.")
+    out.append("- **#715**: `XUPacketBase.readString/readNBT` ограничены `readableBytes`, malformed chat становится пустым `ChatComponentText`; Forge 1.7.10 packet linkage не подтверждён без java.")
+    out.append("- **#1800**: `ContainerFilter.isActiveFilter()` в `slotClick`, `clickItemStack` и `canInteractWith` не даёт stale контейнеру писать ghost entries в заменённый filter; client/server reproduction не выполнена.")
     out.append("")
     out.append("### Уже закрытые кодовые пути до этого аудита")
     out.append("")
