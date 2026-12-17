@@ -16,6 +16,7 @@ cat <<EOF
 | 3 | Для dependency assets выполняется проверка SHA-256 перед заменой | [${short_commit}](${commit_url}) |
 | 4 | CodeChickenLib исключён, клиентская сборка не содержит EventHelper | [${short_commit}](${commit_url}) |
 | 5 | Серверная сборка сохраняет требование EventHelper@[1.13.8,) | [${short_commit}](${commit_url}) |
+| 6 | Trading Post использует существующую vanilla-текстуру planks_oak вместо отсутствующего planks.png | [${short_commit}](${commit_url}) |
 
 ## Установка
 

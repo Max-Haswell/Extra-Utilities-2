@@ -36,7 +36,7 @@ if (!(xuVariant in ['client', 'server'])) {
     throw new GradleException("xuVariant must be either client or server, got: ${xuVariant}")
 }
 
-version = "1.2.12-eh${eventHelperVersion}"
+version = "1.2.13-eh${eventHelperVersion}"
 group = "com.rwtema"
 archivesBaseName = "extrautilities"
 
