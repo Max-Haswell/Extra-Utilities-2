@@ -12,9 +12,9 @@ fi
 
 ./scripts/build-release.sh
 version=$(scripts/resolve-release-version.sh)
-tag="v3"
-release_title="Extra Utilities 2 - v3"
-release_label="v3"
+tag="v4"
+release_title="Extra Utilities 2 - v4"
+release_label="v4"
 client_artifact="release/Extra.Utilities.2-${release_label}-client.jar"
 server_artifact="release/Extra.Utilities.2-${release_label}-server.jar"
 notes_file=$(mktemp)

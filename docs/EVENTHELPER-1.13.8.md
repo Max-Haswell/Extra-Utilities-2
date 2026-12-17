@@ -1,6 +1,6 @@
 # EventHelper 1.13.8 compatibility baseline
 
-Extra Utilities 1.2.14 keeps EventHelper 1.13.8 as its server compatibility
+Extra Utilities 1.2.15 keeps EventHelper 1.13.8 as its server compatibility
 floor. The checked-in `lib/EventHelper-v1.13.8-*` files document the original
 Minecraft 1.7.10 integration baseline; release builds do not remain pinned to
 those files. `scripts/update-dependencies.py` checks the latest EventHelper
