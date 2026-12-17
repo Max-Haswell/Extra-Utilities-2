@@ -66,7 +66,7 @@ public class GuiHandler implements IGuiHandler
 		}
 		else if (ID == 1)
 		{
-			if (x >= player.inventory.mainInventory.length)
+			if (x < 0 || x >= player.inventory.mainInventory.length)
 				return null;
 
 			ItemStack item = player.inventory.getStackInSlot(x);
@@ -119,7 +119,7 @@ public class GuiHandler implements IGuiHandler
 		}
 		else if (ID == 1)
 		{
-			if (x >= player.inventory.mainInventory.length)
+			if (x < 0 || x >= player.inventory.mainInventory.length)
 				return null;
 
 			ItemStack item = player.inventory.getStackInSlot(x);

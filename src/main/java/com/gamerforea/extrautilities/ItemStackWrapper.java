@@ -34,7 +34,6 @@ public final class ItemStackWrapper
 		builder.append(this.stack.getItem());
 		builder.append(this.stack.getItemDamage());
 		builder.append(this.stack.getTagCompound());
-		builder.append(this.stack.stackSize);
 		return builder.toHashCode();
 	}
 }

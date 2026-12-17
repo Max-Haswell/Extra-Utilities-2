@@ -154,6 +154,9 @@ public class ContainerFilter extends Container
 	public boolean canInteractWith(EntityPlayer entityplayer)
 	{
 		// TODO gamerforEA code replace, old code: return true;
+		if (entityplayer != this.player || this.currentFilter < 0 || this.currentFilter >= this.player.inventory.getSizeInventory())
+			return false;
+
 		ItemStack item = this.player.inventory.getStackInSlot(this.currentFilter);
 		return item != null && ExtraUtils.nodeUpgrade != null && item.getItem() == ExtraUtils.nodeUpgrade && item.getItemDamage() == 1;
 		// TODO gamerforEA code end

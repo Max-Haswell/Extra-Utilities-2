@@ -193,7 +193,7 @@ public class ContainerTransferNode extends Container
 				icrafting.sendProgressBarUpdate(this, 5, newliquid_amount);
 			}
 
-			if (convToShort((double) newenergy, 2) != convToShort((double) this.lastenergy, 0))
+			if (convToShort((double) newenergy, 0) != convToShort((double) this.lastenergy, 0))
 				icrafting.sendProgressBarUpdate(this, 6, convToShort((double) this.lastenergy, 0));
 
 			if (convToShort((double) newenergy, 1) != convToShort((double) this.lastenergy, 1))

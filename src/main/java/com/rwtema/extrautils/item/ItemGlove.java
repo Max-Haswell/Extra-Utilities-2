@@ -177,7 +177,7 @@ public class ItemGlove extends ItemSword
 								{
 									for (int j = 0; j < player.inventory.getSizeInventory(); ++j)
 									{
-										ItemStack stackInSlot = player.inventory.getStackInSlot(i);
+										ItemStack stackInSlot = player.inventory.getStackInSlot(j);
 										if (stackInSlot != null && stackInSlot.getItem() == this && stackInSlot.getItemDamage() == 32767)
 											player.inventory.setInventorySlotContents(j, null);
 									}
@@ -251,7 +251,7 @@ public class ItemGlove extends ItemSword
 				{
 					for (int j = 0; j < player.inventory.getSizeInventory(); ++j)
 					{
-						ItemStack stackInSlot = player.inventory.getStackInSlot(i);
+						ItemStack stackInSlot = player.inventory.getStackInSlot(j);
 						if (stackInSlot != null && stackInSlot.getItem() == this && stackInSlot.getItemDamage() == 32767)
 							player.inventory.setInventorySlotContents(j, null);
 					}

@@ -127,9 +127,24 @@ public class EventHandlerSiege
 		return false;
 	}
 
+	private static World getSiegeWorld()
+	{
+		if ("DIM1".equals(EventConfig.siegeWorldName))
+			return DimensionManager.getWorld(1);
+
+		for (int dimensionId : DimensionManager.getIDs())
+		{
+			World world = DimensionManager.getWorld(dimensionId);
+			if (world != null && isValidSiegeWorld(world))
+				return world;
+		}
+
+		return null;
+	}
+
 	public static void checkPlayers()
 	{
-		World worldObj = DimensionManager.getWorld(1);
+		World worldObj = getSiegeWorld();
 		if (worldObj != null && !worldObj.isRemote)
 		{
 			if (!SiegeParticipants.isEmpty())
@@ -440,7 +455,7 @@ public class EventHandlerSiege
 							player.getEntityData().setInteger("SiegeKills", 1);
 
 						int kills = player.getEntityData().getInteger("SiegeKills");
-						if (kills > 100)
+						if (kills >= numKills)
 						{
 							upgradeSigil(player);
 							player.getEntityData().removeTag("SiegeKills");

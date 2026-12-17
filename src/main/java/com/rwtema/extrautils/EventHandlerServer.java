@@ -123,7 +123,7 @@ public class EventHandlerServer
 					for (int i = 0; i < event.drops.size(); ++i)
 					{
 						ItemStack t = event.drops.get(i).getEntityItem();
-						if (t != null && (t.getItem() == item.getItem() || t.getItemDamage() == item.getItemDamage()))
+						if (t != null && t.getItem() == item.getItem() && t.getItemDamage() == item.getItemDamage())
 							return;
 					}
 
@@ -256,7 +256,7 @@ public class EventHandlerServer
 	public void updateSoulDrain(LivingSpawnEvent event)
 	{
 		if (!event.world.isRemote)
-			if (EntityPlayerMP.class.equals(event.getClass()))
+			if (event.entityLiving instanceof EntityPlayerMP)
 			{
 				IAttributeInstance a = event.entityLiving.getAttributeMap().getAttributeInstanceByName(SharedMonsterAttributes.maxHealth.getAttributeUnlocalizedName());
 				AttributeModifier attr = a.getModifier(ItemSoul.uuid);
@@ -275,23 +275,13 @@ public class EventHandlerServer
 		if (!event.entityPlayer.worldObj.isRemote && !ExtraUtils.permaSoulDrainOff)
 		{
 			EntityPlayer original = event.original;
-			EntityPlayer clone = event.entityPlayer;
 			AttributeModifier attr = original.getAttributeMap().getAttributeInstanceByName(SharedMonsterAttributes.maxHealth.getAttributeUnlocalizedName()).getModifier(ItemSoul.uuid);
-			if (attr == null)
-			{
-				attr = clone.getAttributeMap().getAttributeInstanceByName(SharedMonsterAttributes.maxHealth.getAttributeUnlocalizedName()).getModifier(ItemSoul.uuid);
-				if (attr != null)
-					clone = event.original;
-			}
-
 			if (attr != null)
-				try
-				{
-					clone.getAttributeMap().getAttributeInstanceByName(SharedMonsterAttributes.maxHealth.getAttributeUnlocalizedName()).applyModifier(attr);
-				}
-				catch (IllegalArgumentException ignored)
-				{
-				}
+			{
+				IAttributeInstance cloneAttribute = event.entityPlayer.getAttributeMap().getAttributeInstanceByName(SharedMonsterAttributes.maxHealth.getAttributeUnlocalizedName());
+				if (cloneAttribute.getModifier(ItemSoul.uuid) == null)
+					cloneAttribute.applyModifier(attr);
+			}
 
 		}
 	}

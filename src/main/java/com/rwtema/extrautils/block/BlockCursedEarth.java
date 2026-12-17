@@ -388,7 +388,7 @@ public class BlockCursedEarth extends Block implements IBlockLocalization
 			else
 				t.addPotionEffect(new PotionEffect(Potion.regeneration.id, 3600, 1));
 
-			t.getEntityData().setLong("CursedEarth", 3600L);
+			t.getEntityData().setInteger("CursedEarth", 3600);
 			t.forceSpawn = true;
 			t.func_110163_bv();
 			return true;

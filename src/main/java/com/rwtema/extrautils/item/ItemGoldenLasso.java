@@ -129,10 +129,13 @@ public class ItemGoldenLasso extends Item
 		tags.setFloat("FallDistance", 0.0F);
 		tags.setInteger("Dimension", world.provider.dimensionId);
 		Entity entity = EntityList.createEntityFromNBT(tags, world);
+		if (entity == null)
+			return false;
 		if (entity instanceof EntityLiving && stack.hasDisplayName())
 			((EntityLiving) entity).setCustomNameTag(stack.getDisplayName());
 
-		world.spawnEntityInWorld(entity);
+		if (!world.spawnEntityInWorld(entity))
+			return false;
 		stack.setTagCompound(null);
 		stack.setItemDamage(0);
 		if (player.capabilities.isCreativeMode)

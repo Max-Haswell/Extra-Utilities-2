@@ -194,7 +194,7 @@ public class ItemNodeUpgrade extends Item implements ICreativeTabSorting, ISpeci
 					}
 
 					if (filter.getItem() instanceof ISpecialFilterFluid)
-						((ISpecialFilterFluid) filter.getItem()).matchesFluid(filter, fluid);
+						return ((ISpecialFilterFluid) filter.getItem()).matchesFluid(filter, fluid);
 
 					return fluid.isFluidEqual(filter);
 

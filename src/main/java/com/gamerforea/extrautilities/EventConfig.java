@@ -1,6 +1,7 @@
 package com.gamerforea.extrautilities;
 
 import com.google.common.collect.Sets;
+import com.rwtema.extrautils.LogHelper;
 import net.minecraft.entity.Entity;
 import net.minecraftforge.common.config.Configuration;
 
@@ -47,8 +48,13 @@ public final class EventConfig
 	public static int spikeEntityDamageDelay = 10;
 	//
 
+	private static boolean initialized;
+
 	public static void init()
 	{
+		if (initialized)
+			return;
+
 		try
 		{
 			try
@@ -96,11 +102,11 @@ public final class EventConfig
 			//
 			
 			cfg.save();
+			initialized = true;
 		}
-		catch (Throwable throwable)
+		catch (Exception exception)
 		{
-			System.err.println("Failed load config. Use default values.");
-			throwable.printStackTrace();
+			LogHelper.errorThrowable("Failed to load ExtraUtilities event config; using default values", exception);
 		}
 	}
 
