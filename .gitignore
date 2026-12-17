@@ -1,0 +1,11 @@
+# Local/generated build state
+.gradle/
+build/
+eclipse/
+release/
+scripts/__pycache__/
+
+# The paginated GitHub issue response and normalized per-issue output are
+# generated audit inputs, not source artifacts.
+audit/extrautilities_old_issues-all.json
+audit/issue-triage.json

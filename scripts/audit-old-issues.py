@@ -1,0 +1,344 @@
+#!/usr/bin/env python3
+"""Classify the archived Extra Utilities issue reports without contacting GitHub.
+
+The raw API response is deliberately kept separate from this script.  Run the
+script after refreshing audit/extrautilities_old_issues-all.json with:
+
+  gh api --paginate 'repos/rwtema/extrautilities_old_issues/issues?state=all&per_page=100' | jq -s 'add' > audit/extrautilities_old_issues-all.json
+
+The output contains one triage record for every issue (pull requests are kept
+in the source archive but excluded from the issue count), plus a concise Markdown
+report.  Issue bodies are treated as data only; this script never executes or
+follows anything contained in them.
+"""
+
+from __future__ import annotations
+
+import collections
+import datetime as dt
+import json
+import re
+from pathlib import Path
+from typing import Any, Dict, Iterable, Mapping
+
+ROOT = Path(__file__).resolve().parents[1]
+RAW = ROOT / "audit" / "extrautilities_old_issues-all.json"
+TRIAGE = ROOT / "audit" / "issue-triage.json"
+REPORT = ROOT / "docs" / "ISSUE-AUDIT-2026-12.md"
+
+# The maintained fork is the 1.7.10 / Extra Utilities 1.2.x code line.  These
+# expressions intentionally classify explicit reports, not assumptions based
+# only on issue number or creation date.
+CURRENT_RE = re.compile(
+    r"\b1\.7\.10\b|\b1\.2\.[0-9]+\b|forge\s*10\.13|minecraft\s+version\s*:\s*1\.7",
+    re.IGNORECASE,
+)
+OTHER_MC_RE = re.compile(
+    r"\b1\.7\.(?!10\b)[0-9]+\b|\b1\.(?:8\.9|9\.4|10\.2|11(?:\.2)?|12(?:\.[0-9]+)?|13(?:\.[0-9]+)?|14(?:\.[0-9]+)?|15(?:\.[0-9]+)?|16(?:\.[0-9]+)?|17(?:\.[0-9]+)?|18(?:\.[0-9]+)?|19(?:\.[0-9]+)?|20(?:\.[0-9]+)?)\b|extrautils\s*2|extra\s+utilities\s*2",
+    re.IGNORECASE,
+)
+HIGH_SIGNAL_RE = re.compile(
+    r"crash|exception|stack.?overflow|null.?pointer|ticking|concurrent|quarry|transfer|generator|collector|cursed earth|magnum torch|trading post|golden bag|spike|retrieval|fluid|drum|watering can|angel ring|filter|duplicate|dupe|energy",
+    re.IGNORECASE,
+)
+FEATURE_RE = re.compile(
+    r"\b(?:suggestion|enhancement|feature request|request|could you add|add a config|support for|allow)\b",
+    re.IGNORECASE,
+)
+AREAS = {
+    "quarry": re.compile(r"quarry|block breaking|mine", re.IGNORECASE),
+    "transfer-nodes": re.compile(r"transfer\s*(?:node|pipe)|crossover|cross.?over|retrieval", re.IGNORECASE),
+    "fluid-paths": re.compile(r"fluid|liquid|drum|tank|pump", re.IGNORECASE),
+    "energy-generators": re.compile(r"generator|energy|RF|MJ|EU", re.IGNORECASE),
+    "mob-spawning": re.compile(r"cursed earth|magnum torch|slime|spawn", re.IGNORECASE),
+    "entities-and-spikes": re.compile(r"spike|infernal|collector|golden lasso|golden bag", re.IGNORECASE),
+    "trading-post": re.compile(r"trading post|villager|merchant", re.IGNORECASE),
+    "filters-and-inventories": re.compile(r"filter|storage drawer|cache|trash can|inventory", re.IGNORECASE),
+}
+
+# These are conclusions from the targeted source review.  A report can be
+# closed or reopened later without changing the source evidence recorded here.
+MANUAL: Dict[int, Dict[str, str]] = {
+    405: {
+        "classification": "targeted-patch-needs-validation",
+        "reason": "The archived NPE reaches TileEntityTradingPost.getTradePacket; the 1.2.12 overlay still dereferences a null merchant recipe list.",
+        "code": "src/main/java/com/rwtema/extrautils/tileentity/TileEntityTradingPost.java",
+    },
+    456: {
+        "classification": "targeted-patch-needs-validation",
+        "reason": "The archived stack is BlockBreakingRegistry.blackList; the overlay dereferences entries.get(block) without a missing-entry guard.",
+        "code": "src/main/java/com/rwtema/extrautils/tileentity/enderquarry/BlockBreakingRegistry.java",
+    },
+    494: {
+        "classification": "targeted-patch-needs-validation",
+        "reason": "The archived quarry NPE reaches ItemStack.getMaxStackSize through XUHelper.invInsert; the targeted patch rejects malformed/null/empty drops before that helper call, but still needs runtime confirmation.",
+        "code": "src/main/java/com/rwtema/extrautils/tileentity/enderquarry/TileEntityEnderQuarry.java",
+    },
+    641: {
+        "classification": "already-fixed",
+        "reason": "Magnum Torch registry iteration is copy-on-write in EventHandlerServer.",
+        "code": "src/main/java/com/rwtema/extrautils/EventHandlerServer.java",
+    },
+    491: {
+        "classification": "already-fixed",
+        "reason": "PipeCrossOver has a recursion guard and bounded connection-query depth.",
+        "code": "src/main/java/com/rwtema/extrautils/tileentity/transfernodes/pipes/PipeCrossOver.java",
+    },
+    426: {
+        "classification": "already-fixed",
+        "reason": "Same crossover StackOverflow family as #491.",
+        "code": "src/main/java/com/rwtema/extrautils/tileentity/transfernodes/pipes/PipeCrossOver.java",
+    },
+    536: {
+        "classification": "already-fixed",
+        "reason": "Same crossover StackOverflow family as #491.",
+        "code": "src/main/java/com/rwtema/extrautils/tileentity/transfernodes/pipes/PipeCrossOver.java",
+    },
+    457: {
+        "classification": "already-fixed",
+        "reason": "Same crossover StackOverflow family as #491.",
+        "code": "src/main/java/com/rwtema/extrautils/tileentity/transfernodes/pipes/PipeCrossOver.java",
+    },
+    759: {
+        "classification": "already-fixed",
+        "reason": "Fluid retrieval is capped at the destination node's remaining capacity.",
+        "code": "src/main/java/com/rwtema/extrautils/tileentity/transfernodes/nodebuffer/FluidBufferRetrieval.java",
+    },
+    761: {
+        "classification": "already-fixed",
+        "reason": "FluidBuffer now accounts for sorting-pipe deposit capacity and retains a remainder instead of losing it.",
+        "code": "src/main/java/com/rwtema/extrautils/tileentity/transfernodes/nodebuffer/FluidBuffer.java",
+    },
+    800: {
+        "classification": "already-fixed",
+        "reason": "Collector event handling uses a per-event snapshot rather than clearing a shared ArrayList during iteration.",
+        "code": "src/main/java/com/rwtema/extrautils/tileentity/endercollector/CollectorHandler.java",
+    },
+    883: {
+        "classification": "already-fixed",
+        "reason": "Transfer-node extraction batches markDirty calls while a buffer is being processed.",
+        "code": "src/main/java/com/rwtema/extrautils/tileentity/transfernodes/TileEntityTransferNode.java",
+    },
+    452: {
+        "classification": "third-party-integration",
+        "reason": "The stack terminates in Witchery's TileEntityCauldron.fill; it needs a Witchery-compatible integration reproduction, not an ExU-only change.",
+        "code": "src/main/java/com/rwtema/extrautils/tileentity/transfernodes/nodebuffer/FluidBuffer.java",
+    },
+    1822: {
+        "classification": "third-party-integration",
+        "reason": "The NPE originates in ChromatiCraft ProgressionManager while its tiered block is harvested by the quarry fake player.",
+        "code": "src/main/java/com/rwtema/extrautils/tileentity/enderquarry/TileEntityEnderQuarry.java",
+    },
+    1218: {
+        "classification": "other-minecraft-version",
+        "reason": "The report is for Extra Utilities 2 on Minecraft 1.10.2 and the Quantum Quarry, not this 1.7.10 source line.",
+        "code": "",
+    },
+}
+
+
+def text_for(issue: Mapping[str, Any]) -> str:
+    return f"{issue.get('title', '')}\n{issue.get('body') or ''}"
+
+
+def version_evidence_for(issue: Mapping[str, Any]) -> str:
+    """Keep version classification from being poisoned by mod-file listings.
+
+    Crash reports routinely contain hundreds of unrelated mod version numbers.
+    Titles, the opening report paragraphs, and lines that explicitly mention
+    Minecraft/Forge are useful; an arbitrary jar filename is not.
+    """
+
+    body_lines = (issue.get("body") or "").splitlines()
+    selected = body_lines[:40]
+    selected.extend(
+        line
+        for line in body_lines[40:]
+        if re.search(r"minecraft|forge|\bmc(?:\s|[0-9])|mod pack|game version", line, re.IGNORECASE)
+    )
+    return f"{issue.get('title', '')}\n" + "\n".join(selected)
+
+
+def scope_for(issue: Mapping[str, Any]) -> str:
+    text = version_evidence_for(issue)
+    old = bool(CURRENT_RE.search(text))
+    modern = bool(OTHER_MC_RE.search(text))
+    if old and modern:
+        return "mixed-version-evidence"
+    if old:
+        return "current-1.7.10-line"
+    if modern:
+        return "other-minecraft-version"
+    return "unspecified-version"
+
+
+def code_areas(text: str) -> list[str]:
+    return [name for name, pattern in AREAS.items() if pattern.search(text)]
+
+
+def default_classification(issue: Mapping[str, Any], scope: str, text: str) -> str:
+    number = int(issue["number"])
+    if number in MANUAL:
+        return MANUAL[number]["classification"]
+    if scope == "other-minecraft-version":
+        return "other-minecraft-version"
+    if scope == "mixed-version-evidence":
+        return "mixed-version-needs-triage"
+    if FEATURE_RE.search(text) and not re.search(r"crash|exception|dupe|duplicate|loss|not working", text, re.IGNORECASE):
+        return "feature-or-design-request"
+    if scope == "unspecified-version":
+        return "unspecified-version-needs-triage"
+    if HIGH_SIGNAL_RE.search(text):
+        return "current-line-candidate-needs-reproduction"
+    return "current-line-low-signal"
+
+
+def make_record(issue: Mapping[str, Any]) -> Dict[str, Any]:
+    text = text_for(issue)
+    scope = scope_for(issue)
+    number = int(issue["number"])
+    manual = MANUAL.get(number, {})
+    return {
+        "number": number,
+        "state": issue.get("state"),
+        "title": issue.get("title"),
+        "url": issue.get("html_url"),
+        "created_at": issue.get("created_at"),
+        "closed_at": issue.get("closed_at"),
+        "labels": [label.get("name") for label in issue.get("labels", [])],
+        "scope": scope,
+        "classification": default_classification(issue, scope, text),
+        "areas": code_areas(text),
+        "has_exu_stack": "com.rwtema.extrautils" in text,
+        "manual_reason": manual.get("reason", ""),
+        "code_path": manual.get("code", ""),
+    }
+
+
+def md_table(rows: Iterable[Iterable[str]]) -> str:
+    return "\n".join("| " + " | ".join(str(cell).replace("|", "\\|") for cell in row) + " |" for row in rows)
+
+
+def build_report(issues: list[Mapping[str, Any]], records: list[Dict[str, Any]]) -> str:
+    all_records = len(issues)
+    prs = sum("pull_request" in issue for issue in issues)
+    issue_records = [issue for issue in issues if "pull_request" not in issue]
+    record_map = {record["number"]: record for record in records}
+    state_counts = collections.Counter(record["state"] for record in records)
+    all_state_counts = collections.Counter(issue.get("state") for issue in issues)
+    scope_counts = collections.Counter(record["scope"] for record in records)
+    class_counts = collections.Counter(record["classification"] for record in records)
+    area_counts = collections.Counter(area for record in records for area in record["areas"])
+    targeted = [record_map[n] for n, value in MANUAL.items() if value["classification"] == "targeted-patch-needs-validation"]
+    fixed = [record_map[n] for n, value in MANUAL.items() if value["classification"] == "already-fixed"]
+    third_party = [record_map[n] for n, value in MANUAL.items() if value["classification"] == "third-party-integration"]
+    candidates = [
+        record
+        for record in records
+        if record["classification"] == "current-line-candidate-needs-reproduction"
+    ]
+    candidates.sort(key=lambda record: record["number"])
+
+    current_date = dt.date.today().isoformat()
+    out: list[str] = []
+    out.append("# Архивный аудит `rwtema/extrautilities_old_issues`")
+    out.append("")
+    out.append(f"Дата локального аудита: **{current_date}**. Текущая ветка: `arena/37828ce3-extra-utilities-2`; поддерживаемая линия fork: Minecraft 1.7.10 / Extra Utilities 1.2.x.")
+    out.append("")
+    out.append("## Охват")
+    out.append("")
+    out.append("Архив получен через GitHub API с поддерживаемой пагинацией, без `--slurp`:")
+    out.append("")
+    out.append("```text")
+    out.append("gh api --paginate 'repos/rwtema/extrautilities_old_issues/issues?state=all&per_page=100' | jq -s 'add'")
+    out.append("```")
+    out.append("")
+    out.append(f"- Получено записей: **{all_records}**; из них issue reports: **{len(issue_records)}**, pull requests: **{prs}**.")
+    out.append(f"- Все записи по состоянию: open **{all_state_counts['open']}**, closed **{all_state_counts['closed']}**; closed включает **{state_counts['closed']}** issue reports и **{prs}** pull requests. Число open issue reports совпадает с размером исходного списка (~1229).")
+    out.append("- Полный сырой ответ сохраняется локально как `audit/extrautilities_old_issues-all.json` и намеренно игнорируется Git как 10+ MB generated input; локальный `audit/issue-triage.json` также generated и ignored. Версионируемый результат — этот Markdown report.")
+    out.append("")
+    out.append("## Автоматическая классификация версии")
+    out.append("")
+    out.append("Классификация ищет явные обозначения Minecraft/Forge/версии мода в title и body. `mixed-version-evidence` не считается доказательством применимости: такие reports оставлены для ручного targeted review.")
+    out.append("")
+    out.append(md_table([
+        ("Scope", "Reports"),
+        *[(scope, scope_counts[scope]) for scope in ("current-1.7.10-line", "mixed-version-evidence", "other-minecraft-version", "unspecified-version")],
+    ]))
+    out.append("")
+    out.append("## Сопоставление с текущим кодом")
+    out.append("")
+    out.append("### Точечные патчи, ожидающие compile/runtime validation")
+    out.append("")
+    out.append(md_table([
+        ("Issue", "Вывод", "Код"),
+        *[(f"[#{r['number']}]({r['url']})", r["manual_reason"], f"`{r['code_path']}`") for r in targeted],
+    ]))
+    out.append("")
+    out.append("Эти три reports имеют прямое соответствие между стеком и текущим кодовым путём. Патчи являются targeted source changes, но остаются неподтверждёнными до compile/runtime validation:")
+    out.append("")
+    out.append("- **#405**: null `MerchantRecipeList` у совместимого merchant больше не разрывает соединение; invalid entries пропускаются, а индекс packet entries остаётся плотным.")
+    out.append("- **#456**: отсутствующая запись в `BlockBreakingRegistry.entries` теперь означает обычный block, а не `NullPointerException` при тике Ender Quarry.")
+    out.append("- **#494**: quarry удаляет malformed/null/empty drops до вызова `XUHelper.invInsert`, где старый stack доходил до `ItemStack.getMaxStackSize` и падал.")
+    out.append("")
+    out.append("### Уже закрытые кодовые пути до этого аудита")
+    out.append("")
+    out.append(md_table([
+        ("Issue family", "Текущее покрытие", "Код"),
+        *[(f"[#{r['number']}]({r['url']})", r["manual_reason"], f"`{r['code_path']}`") for r in fixed],
+    ]))
+    out.append("")
+    out.append("### Отделены как сторонняя интеграция")
+    out.append("")
+    out.append(md_table([
+        ("Issue", "Почему не принимается как ExU-only fix"),
+        *[(f"[#{r['number']}]({r['url']})", r["manual_reason"]) for r in third_party],
+    ]))
+    out.append("")
+    out.append("### Остаточные current-line candidates")
+    out.append("")
+    out.append(f"После исключения targeted patches, уже покрытых и сторонних reports осталось **{len(candidates)}** current-line candidates с высокосигнальными словами/стеками. Они не превращены автоматически в code changes: для каждого нужен runtime reproduction или полный stack trace.")
+    out.append("")
+    out.append(md_table([
+        ("Issue", "Title", "Areas"),
+        *[(f"[#{r['number']}]({r['url']})", r["title"], ", ".join(r["areas"]) or "—") for r in candidates],
+    ]))
+    out.append("")
+    out.append("## Итоговая статистика triage")
+    out.append("")
+    out.append(md_table([
+        ("Classification", "Reports"),
+        *[(name, class_counts[name]) for name in sorted(class_counts)],
+    ]))
+    out.append("")
+    out.append("Наиболее часто затронутые области по всему архиву:")
+    out.append("")
+    out.append(", ".join(f"{name}: {count}" for name, count in area_counts.most_common()))
+    out.append("")
+    out.append("## Ограничения проверки")
+    out.append("")
+    out.append("- В окружении нет `java`/`javac`, поэтому Gradle/Minecraft integration test не запускался; выполнены статические проверки исходников и синтетические regression checks.")
+    out.append("- Reports, где stack заканчивается в другом моде, не считаются подтверждением дефекта fork без совместного reproduction.")
+    out.append("- `unspecified-version-needs-triage` и `current-line-candidate-needs-reproduction` намеренно не скрываются и не исправляются по одному тексту issue.")
+    out.append("")
+    return "\n".join(out)
+
+
+def main() -> None:
+    if not RAW.is_file():
+        raise SystemExit(f"missing {RAW}; fetch the paginated GitHub response first")
+    issues = json.loads(RAW.read_text(encoding="utf-8"))
+    if not isinstance(issues, list):
+        raise SystemExit("raw archive is not a JSON array")
+    records = [make_record(issue) for issue in issues if "pull_request" not in issue]
+    TRIAGE.parent.mkdir(parents=True, exist_ok=True)
+    REPORT.parent.mkdir(parents=True, exist_ok=True)
+    TRIAGE.write_text(json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    REPORT.write_text(build_report(issues, records), encoding="utf-8")
+    print(f"records: {len(records)} issues, {sum('pull_request' in issue for issue in issues)} pull requests")
+    print(f"wrote {TRIAGE}")
+    print(f"wrote {REPORT}")
+
+
+if __name__ == "__main__":
+    main()

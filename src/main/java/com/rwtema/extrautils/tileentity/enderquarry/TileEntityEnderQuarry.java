@@ -403,7 +403,11 @@ public class TileEntityEnderQuarry extends TileEntity implements IEnergyHandler
 
 										for (int j = 0; j < this.items.size(); ++j)
 										{
-											if (XUHelper.invInsert(inv, this.items.get(j), Facing.oppositeSide[i]) == null)
+											ItemStack item = this.items.get(j);
+											// A few third-party blocks have returned malformed drops.  Do not
+											// pass an invalid stack to XUHelper.invInsert: ItemStack's
+											// max-stack lookup then crashes the ticking quarry.
+											if (item == null || item.getItem() == null || item.stackSize <= 0 || XUHelper.invInsert(inv, item, Facing.oppositeSide[i]) == null)
 											{
 												this.items.remove(j);
 												--j;
