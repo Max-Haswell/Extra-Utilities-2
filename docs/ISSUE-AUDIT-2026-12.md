@@ -13,6 +13,7 @@ gh api --paginate 'repos/rwtema/extrautilities_old_issues/issues?state=all&per_p
 - Получено записей: **1858**; из них issue reports: **1855**, pull requests: **3**.
 - Все записи по состоянию: open **1229**, closed **629**; closed включает **626** issue reports и **3** pull requests. Число open issue reports совпадает с размером исходного списка (~1229).
 - Полный сырой ответ сохраняется локально как `audit/extrautilities_old_issues-all.json` и намеренно игнорируется Git как 10+ MB generated input; локальный `audit/issue-triage.json` также generated и ignored. Версионируемый результат — этот Markdown report.
+- Детальный remediation plan для каждого из 1229 open reports: [`docs/OPEN-ISSUES-1229-PLAN-2026-12.md`](OPEN-ISSUES-1229-PLAN-2026-12.md).
 
 ## Автоматическая классификация версии
 
@@ -51,6 +52,7 @@ gh api --paginate 'repos/rwtema/extrautilities_old_issues/issues?state=all&per_p
 | [#761](https://github.com/rwtema/extrautilities_old_issues/issues/761) | FluidBuffer now accounts for sorting-pipe deposit capacity and retains a remainder instead of losing it. | `src/main/java/com/rwtema/extrautils/tileentity/transfernodes/nodebuffer/FluidBuffer.java` |
 | [#800](https://github.com/rwtema/extrautilities_old_issues/issues/800) | Collector event handling uses a per-event snapshot rather than clearing a shared ArrayList during iteration. | `src/main/java/com/rwtema/extrautils/tileentity/endercollector/CollectorHandler.java` |
 | [#883](https://github.com/rwtema/extrautilities_old_issues/issues/883) | Transfer-node extraction batches markDirty calls while a buffer is being processed. | `src/main/java/com/rwtema/extrautils/tileentity/transfernodes/TileEntityTransferNode.java` |
+| [#463](https://github.com/rwtema/extrautilities_old_issues/issues/463) | TileEntityGenerator already negotiates through IEnergyReceiver, which covers the reported Ender IO generator handoff; confirm with an integration fixture. | `src/main/java/com/rwtema/extrautils/tileentity/generators/TileEntityGenerator.java` |
 
 ### Отделены как сторонняя интеграция
 
@@ -60,7 +62,7 @@ gh api --paginate 'repos/rwtema/extrautilities_old_issues/issues?state=all&per_p
 
 ### Остаточные current-line candidates
 
-После исключения targeted patches, уже покрытых и сторонних reports осталось **140** current-line candidates с высокосигнальными словами/стеками. Они не превращены автоматически в code changes: для каждого нужен runtime reproduction или полный stack trace.
+После исключения targeted patches, уже покрытых и сторонних reports осталось **139** current-line candidates с высокосигнальными словами/стеками. Они не превращены автоматически в code changes: для каждого нужен runtime reproduction или полный stack trace.
 
 | Issue | Title | Areas |
 | [#160](https://github.com/rwtema/extrautilities_old_issues/issues/160) | 1.7.10-10.13.0.1177 crashes when using any item or opening the gui of any block from extra utilities | — |
@@ -103,7 +105,6 @@ gh api --paginate 'repos/rwtema/extrautilities_old_issues/issues?state=all&per_p
 | [#450](https://github.com/rwtema/extrautilities_old_issues/issues/450) | Crash when using Ender IO conduits with Extra Utilities Generators | energy-generators |
 | [#451](https://github.com/rwtema/extrautilities_old_issues/issues/451) | Transfer pipe crash at the bottom of the world | quarry, transfer-nodes |
 | [#454](https://github.com/rwtema/extrautilities_old_issues/issues/454) | Can't craft a Transfer Node (energy) | quarry, transfer-nodes, energy-generators |
-| [#463](https://github.com/rwtema/extrautilities_old_issues/issues/463) | 1.2.1 generators can't transmit power to EIO machines without using a conduit | energy-generators |
 | [#465](https://github.com/rwtema/extrautilities_old_issues/issues/465) | Transfer Node Energy and Hyper Energy both broken in 1.2.1 | transfer-nodes, energy-generators |
 | [#468](https://github.com/rwtema/extrautilities_old_issues/issues/468) | Item Transfer Nodes extract one stack of items from Thermal Expansion Caches and stop | transfer-nodes, filters-and-inventories |
 | [#470](https://github.com/rwtema/extrautilities_old_issues/issues/470) | Odd traceback suddenly appearing in my logs | quarry, energy-generators |
@@ -207,8 +208,8 @@ gh api --paginate 'repos/rwtema/extrautilities_old_issues/issues?state=all&per_p
 ## Итоговая статистика triage
 
 | Classification | Reports |
-| already-fixed | 9 |
-| current-line-candidate-needs-reproduction | 140 |
+| already-fixed | 10 |
+| current-line-candidate-needs-reproduction | 139 |
 | current-line-low-signal | 80 |
 | feature-or-design-request | 139 |
 | mixed-version-needs-triage | 104 |

@@ -8,4 +8,6 @@ scripts/__pycache__/
 # The paginated GitHub issue response and normalized per-issue output are
 # generated audit inputs, not source artifacts.
 audit/extrautilities_old_issues-all.json
+audit/extrautilities_old_issues-open.json
 audit/issue-triage.json
+audit/open-issues-plan.json

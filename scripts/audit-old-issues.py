@@ -124,6 +124,11 @@ MANUAL: Dict[int, Dict[str, str]] = {
         "reason": "The stack terminates in Witchery's TileEntityCauldron.fill; it needs a Witchery-compatible integration reproduction, not an ExU-only change.",
         "code": "src/main/java/com/rwtema/extrautils/tileentity/transfernodes/nodebuffer/FluidBuffer.java",
     },
+    463: {
+        "classification": "already-fixed",
+        "reason": "TileEntityGenerator already negotiates through IEnergyReceiver, which covers the reported Ender IO generator handoff; confirm with an integration fixture.",
+        "code": "src/main/java/com/rwtema/extrautils/tileentity/generators/TileEntityGenerator.java",
+    },
     1822: {
         "classification": "third-party-integration",
         "reason": "The NPE originates in ChromatiCraft ProgressionManager while its tiered block is harvested by the quarry fake player.",
@@ -256,6 +261,7 @@ def build_report(issues: list[Mapping[str, Any]], records: list[Dict[str, Any]])
     out.append(f"- Получено записей: **{all_records}**; из них issue reports: **{len(issue_records)}**, pull requests: **{prs}**.")
     out.append(f"- Все записи по состоянию: open **{all_state_counts['open']}**, closed **{all_state_counts['closed']}**; closed включает **{state_counts['closed']}** issue reports и **{prs}** pull requests. Число open issue reports совпадает с размером исходного списка (~1229).")
     out.append("- Полный сырой ответ сохраняется локально как `audit/extrautilities_old_issues-all.json` и намеренно игнорируется Git как 10+ MB generated input; локальный `audit/issue-triage.json` также generated и ignored. Версионируемый результат — этот Markdown report.")
+    out.append("- Детальный remediation plan для каждого из 1229 open reports: [`docs/OPEN-ISSUES-1229-PLAN-2026-12.md`](OPEN-ISSUES-1229-PLAN-2026-12.md).")
     out.append("")
     out.append("## Автоматическая классификация версии")
     out.append("")

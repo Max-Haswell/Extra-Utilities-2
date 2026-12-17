@@ -9,6 +9,7 @@ small state transitions represented by each guard.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -58,6 +59,10 @@ def main() -> None:
     assert [drop for drop in [None, {"item": None, "size": 1}, {"item": "ore", "size": 0}, {"item": "ore", "size": 1}] if valid_drop(drop)] == [{"item": "ore", "size": 1}]
 
     report = (ROOT / "docs/ISSUE-AUDIT-2026-12.md").read_text(encoding="utf-8")
+    open_plan = (ROOT / "docs/OPEN-ISSUES-1229-PLAN-2026-12.md").read_text(encoding="utf-8")
+    issue_links = re.findall(r"issues/(\d+)", open_plan)
+    assert len(issue_links) == 1229, len(issue_links)
+    assert len(set(issue_links)) == 1229
     for number in (405, 456, 494, 573, 916, 1822):
         assert f"issues/{number}" in report, number
     assert "Точечные патчи, ожидающие compile/runtime validation" in report
