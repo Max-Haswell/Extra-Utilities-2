@@ -64,12 +64,15 @@ jobs:
           server_asset='Extra.Utilities.2-v1-server.jar'
           client_path="release/${client_asset}"
           server_path="release/${server_asset}"
-          notes='Minecraft 1.7.10 release. The client artifact does not require EventHelper; the server artifact requires EventHelper 1.13.8.'
+          notes_file=$(mktemp)
+          trap 'rm -f "$notes_file"' EXIT
+          scripts/release-notes.sh "$GITHUB_SHA" > "$notes_file"
 
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release edit "$tag" \
               --repo "$GITHUB_REPOSITORY" \
-              --title "$release_title"
+              --title "$release_title" \
+              --notes-file "$notes_file"
             gh release upload "$tag" \
               --repo "$GITHUB_REPOSITORY" \
               --clobber \
@@ -85,6 +88,6 @@ jobs:
               --repo "$GITHUB_REPOSITORY" \
               --target "$GITHUB_SHA" \
               --title "$release_title" \
-              --notes "$notes" \
+              --notes-file "$notes_file" \
               "$client_path" "$server_path"
           fi

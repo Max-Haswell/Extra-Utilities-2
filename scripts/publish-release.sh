@@ -16,6 +16,9 @@ tag="extrautilities-${version}"
 release_title="Extra Utilities 2 - v1"
 client_artifact="release/Extra.Utilities.2-v1-client.jar"
 server_artifact="release/Extra.Utilities.2-v1-server.jar"
+notes_file=$(mktemp)
+trap 'rm -f "$notes_file"' EXIT
+scripts/release-notes.sh "$(git rev-parse HEAD)" > "$notes_file"
 
 # Keep the two side-specific artifacts together in one release. EventHelper
 # remains a separate server mod and is intentionally not bundled here.
@@ -24,4 +27,4 @@ gh release create "$tag" \
     "$server_artifact" \
     --target "$branch" \
     --title "$release_title" \
-    --notes "Minecraft 1.7.10 release. The client artifact does not require EventHelper; the server artifact requires EventHelper 1.13.8."
+    --notes-file "$notes_file"
