@@ -220,8 +220,10 @@ public class ContainerTransferNode extends Container
 		{
 			case 0:
 				this.node.pipe_x = par2;
+				break;
 			case 1:
 				this.node.pipe_y = par2;
+				break;
 			case 2:
 				this.node.pipe_z = par2;
 				break;
