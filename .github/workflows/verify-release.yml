@@ -70,25 +70,13 @@ jobs:
           scripts/release-notes.sh "$GITHUB_SHA" > "$notes_file"
 
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release edit "$tag" \
-              --repo "$GITHUB_REPOSITORY" \
-              --title "$release_title" \
-              --notes-file "$notes_file"
-            gh release upload "$tag" \
-              --repo "$GITHUB_REPOSITORY" \
-              --clobber \
-              "$client_path" "$server_path"
-            while IFS= read -r asset; do
-              [[ -z "$asset" || "$asset" == "$client_asset" || "$asset" == "$server_asset" ]] && continue
-              gh release delete-asset "$tag" "$asset" \
-                --repo "$GITHUB_REPOSITORY" \
-                --yes
-            done < <(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
-          else
-            gh release create "$tag" \
-              --repo "$GITHUB_REPOSITORY" \
-              --target "$GITHUB_SHA" \
-              --title "$release_title" \
-              --notes-file "$notes_file" \
-              "$client_path" "$server_path"
+            echo "Release $tag already exists; refusing to mutate an existing release" >&2
+            exit 1
           fi
+
+          gh release create "$tag" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "$release_title" \
+            --notes-file "$notes_file" \
+            "$client_path" "$server_path"

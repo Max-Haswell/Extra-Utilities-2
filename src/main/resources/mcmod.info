@@ -2,7 +2,7 @@
 {
   "modid": "ExtraUtilities",
   "name": "Extra Utilities",
-  "description": "Extra Utilities 1.2.13 with the EventHelper ${eventHelperVersion} integration",
+  "description": "Extra Utilities ${version} with the EventHelper ${eventHelperVersion} integration",
   "version": "${version}",
   "mcversion": "${mcversion}",
   "url": "https://github.com/Max-Haswell/Extra-Utilities-2",
