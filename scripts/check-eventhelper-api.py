@@ -5,7 +5,13 @@ import re
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-source_jar = ROOT / "lib" / "EventHelper-v1.13.8-sources.jar"
+build_gradle = ROOT / "build.gradle"
+build_text = build_gradle.read_text(encoding="utf-8")
+match = re.search(r"^\s*eventHelperVersion\s*=\s*'([^']+)'", build_text, flags=re.MULTILINE)
+if match is None:
+    raise SystemExit(f"missing eventHelperVersion in {build_gradle}")
+event_helper_version = match.group(1)
+source_jar = ROOT / "lib" / f"EventHelper-v{event_helper_version}-sources.jar"
 if not source_jar.is_file():
     raise SystemExit(f"missing {source_jar}")
 
@@ -66,4 +72,4 @@ if "com.gamerforea.eventhelper" not in server_bridge.read_text(encoding="utf-8")
 if "com.gamerforea.eventhelper" in client_bridge.read_text(encoding="utf-8"):
     raise SystemExit("client bridge has an EventHelper reference")
 
-print("EventHelper 1.13.8 API compatibility checks passed")
+print(f"EventHelper {event_helper_version} API compatibility checks passed")

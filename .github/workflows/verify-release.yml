@@ -29,10 +29,19 @@ jobs:
       - name: Build and verify both variants
         run: ./scripts/build-release.sh
 
+      - name: Resolve release artifact name
+        id: release_name
+        shell: bash
+        run: |
+          set -euo pipefail
+          event_helper_version=$(sed -n "s/^    eventHelperVersion = '\([^']*\)'/\1/p" build.gradle | head -n 1)
+          test -n "$event_helper_version"
+          echo "name=extrautilities-1.2.12-eh${event_helper_version}" >> "$GITHUB_OUTPUT"
+
       - name: Upload release artifacts
         if: ${{ success() }}
         uses: actions/upload-artifact@v7
         with:
-          name: extrautilities-1.2.12-eh1.13.8
+          name: ${{ steps.release_name.outputs.name }}
           path: release/*.jar
           if-no-files-found: error

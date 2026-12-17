@@ -82,11 +82,13 @@ processResources {
     filteringCharset = 'UTF-8'
     inputs.property 'version', project.version
     inputs.property 'mcversion', '1.7.10'
+    inputs.property 'eventHelperVersion', eventHelperVersion
     inputs.property 'eventHelperDependency', eventHelperDependency
     filesMatching('mcmod.info') {
         expand(
             version: project.version,
             mcversion: '1.7.10',
+            eventHelperVersion: eventHelperVersion,
             eventHelperDependency: eventHelperDependency
         )
     }

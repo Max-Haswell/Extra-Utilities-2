@@ -4,6 +4,13 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
 
+# Never leave artifacts from a previous run available after a failed update.
+rm -rf release
+
+# Dependency updates are a gate: no Gradle task is started unless every
+# release asset was fetched and verified successfully first.
+python3 -B scripts/update-dependencies.py
+
 version_template=$(sed -n 's/^version = "\([^"]*\)"/\1/p' build.gradle | head -n 1)
 event_helper_version=$(sed -n "s/^    eventHelperVersion = '\([^']*\)'/\1/p" build.gradle | head -n 1)
 version=${version_template//\$\{eventHelperVersion\}/$event_helper_version}
@@ -12,10 +19,9 @@ if [[ -z "$version" || "$version" == "$version_template" ]]; then
     exit 1
 fi
 
-rm -rf release
 mkdir -p release
 
-python3 scripts/check-eventhelper-api.py
+python3 -B scripts/check-eventhelper-api.py
 
 for variant in client server; do
     echo "== Building $variant artifact =="
