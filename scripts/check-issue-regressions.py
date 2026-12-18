@@ -160,7 +160,7 @@ def main() -> int:
     )
     require(
         paths["drum sync"],
-        "if(t.getFluidAmount() > 0) {",
+        "if(t.amount > 0) {",
         "issue #411 drain sync",
     )
 
