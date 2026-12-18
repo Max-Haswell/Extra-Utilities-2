@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       repair_existing_release:
-        description: 'Replace the assets and metadata of the current release during an explicit repair'
+        description: 'Replace the assets and metadata of the latest release during an explicit repair'
         required: false
         type: boolean
         default: false
@@ -25,6 +25,23 @@ jobs:
           ref: ${{ github.ref_name }}
           fetch-depth: 0
 
+      - name: Resolve release label
+        id: release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Every push publishes a brand-new sequential version; an explicit
+          # repair re-publishes the highest existing one instead.
+          if [[ "${{ inputs.repair_existing_release || 'false' }}" == "true" ]]; then
+            label=$(scripts/resolve-release-version.sh --latest)
+          else
+            label=$(scripts/resolve-release-version.sh)
+          fi
+          echo "label=$label" >> "$GITHUB_OUTPUT"
+          echo "Resolved release label: $label"
+
       - name: Set up Java 8
         uses: actions/setup-java@v5
         with:
@@ -38,21 +55,14 @@ jobs:
       - name: Build and verify both variants
         env:
           SKIP_DEPENDENCY_UPDATE: '1'
+          RELEASE_LABEL: ${{ steps.release.outputs.label }}
         run: ./scripts/build-release.sh
-
-      - name: Resolve release artifact name
-        id: release_name
-        shell: bash
-        run: |
-          set -euo pipefail
-          version=$(scripts/resolve-release-version.sh)
-          echo "name=extrautilities-${version}" >> "$GITHUB_OUTPUT"
 
       - name: Upload release artifacts
         if: ${{ success() }}
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ steps.release_name.outputs.name }}
+          name: extrautilities-${{ steps.release.outputs.label }}
           path: release/*.jar
           if-no-files-found: error
 
@@ -61,22 +71,23 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_LABEL: ${{ steps.release.outputs.label }}
+          REPAIR_RELEASE: ${{ inputs.repair_existing_release || 'false' }}
         run: |
           set -euo pipefail
-          version=$(scripts/resolve-release-version.sh)
-          tag='v4'
-          release_title='Extra Utilities 2 - v4'
-          release_label='v4'
+          tag="$RELEASE_LABEL"
+          release_title="Extra Utilities 2 - $RELEASE_LABEL"
+          release_label="$RELEASE_LABEL"
           client_asset="Extra.Utilities.2-${release_label}-client.jar"
           server_asset="Extra.Utilities.2-${release_label}-server.jar"
           client_path="release/${client_asset}"
           server_path="release/${server_asset}"
           notes_file=$(mktemp)
           trap 'rm -f "$notes_file"' EXIT
-          scripts/release-notes.sh "$GITHUB_SHA" > "$notes_file"
+          scripts/release-notes.sh "$GITHUB_SHA" "$release_label" > "$notes_file"
 
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            if [[ "${{ inputs.repair_existing_release || 'false' }}" != "true" ]]; then
+            if [[ "$REPAIR_RELEASE" != "true" ]]; then
               echo "Release $tag already exists; refusing to mutate an existing release" >&2
               exit 1
             fi

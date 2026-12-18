@@ -1,11 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+cd "$ROOT"
+
 commit=${1:-$(git rev-parse HEAD)}
 repository=${GITHUB_REPOSITORY:-Max-Haswell/Extra-Utilities-2}
 short_commit=${commit:0:7}
 commit_url="https://github.com/${repository}/commit/${commit}"
-release_label="v4"
+release_label=${2:-${RELEASE_LABEL:-}}
+if [[ -z "$release_label" ]]; then
+    release_label=$(scripts/resolve-release-version.sh)
+fi
 
 cat <<EOF
 ## Внесённые изменения

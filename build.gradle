@@ -36,7 +36,9 @@ if (!(xuVariant in ['client', 'server'])) {
     throw new GradleException("xuVariant must be either client or server, got: ${xuVariant}")
 }
 
-version = "v4"
+// Supplied as -PxuReleaseLabel by scripts/build-release.sh so every release
+// build takes a fresh sequential version from scripts/resolve-release-version.sh.
+version = project.hasProperty('xuReleaseLabel') ? project.xuReleaseLabel.toString() : 'v4'
 group = "com.rwtema"
 archivesBaseName = "extrautilities"
 

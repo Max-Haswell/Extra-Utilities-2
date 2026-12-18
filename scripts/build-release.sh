@@ -14,8 +14,11 @@ if [[ "${SKIP_DEPENDENCY_UPDATE:-0}" != "1" ]]; then
     python3 -B scripts/update-dependencies.py
 fi
 
-version=$(scripts/resolve-release-version.sh)
-release_label="v4"
+# One label drives everything: jar names, mcmod.info, and the GitHub release.
+# resolve-release-version.sh picks the next sequential version (or honours a
+# RELEASE_LABEL the caller already resolved).
+release_label=$(scripts/resolve-release-version.sh)
+version=$release_label
 
 mkdir -p release
 
@@ -23,7 +26,7 @@ python3 -B scripts/check-eventhelper-api.py
 
 for variant in client server; do
     echo "== Building $variant artifact =="
-    ./gradlew --no-daemon clean verifyVariantJar -PxuVariant="$variant"
+    ./gradlew --no-daemon clean verifyVariantJar -PxuVariant="$variant" -PxuReleaseLabel="$version"
     artifact="build/libs/extrautilities-${version}-${variant}.jar"
     release_artifact="release/Extra.Utilities.2-${release_label}-${variant}.jar"
     if [[ ! -f "$artifact" ]]; then
