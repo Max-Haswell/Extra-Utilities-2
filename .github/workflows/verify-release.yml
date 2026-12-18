@@ -50,6 +50,11 @@ jobs:
           cache: gradle
 
       - name: Update and verify dependencies
+        env:
+          # Authenticated API reads: the unauthenticated 60/hour limit is
+          # shared across runners and breaks once several runs happen
+          # within one hour.
+          GH_TOKEN: ${{ github.token }}
         run: python3 -B scripts/update-dependencies.py
 
       - name: Build and verify both variants
