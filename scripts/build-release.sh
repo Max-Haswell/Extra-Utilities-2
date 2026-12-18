@@ -70,6 +70,10 @@ for variant in ("client", "server"):
         ):
             if sentinel not in jar.namelist():
                 raise SystemExit(f"{path}: missing web-map placeholder texture {sentinel}")
+        # Upstream 1.2.12 registers the default lawSword item icon but never
+        # shipped the texture, so every client logged a missing-icon domain.
+        if "assets/extrautils/textures/items/lawSword.png" not in jar.namelist():
+            raise SystemExit(f"{path}: missing lawSword.png item icon")
         classes = [name for name in jar.namelist() if name.endswith(".class")]
         class_bytes = b"".join(jar.read(name) for name in classes)
         if variant == "client":

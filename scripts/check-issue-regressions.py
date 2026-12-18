@@ -163,6 +163,10 @@ def main() -> int:
         "if(t.amount > 0) {",
         "issue #411 drain sync",
     )
+    law_icon = ROOT / "src/main/resources/assets/extrautils/textures/items/lawSword.png"
+    icon_bytes = law_icon.read_bytes()
+    assert icon_bytes[:8] == b"\x89PNG\r\n\x1a\n", "lawSword.png must be a PNG"
+    assert len(icon_bytes) > 100, "lawSword.png must contain a real image"
 
     assert trade_packet_count(None, 1, 1) is None
     assert trade_packet_count("diamond", None, 1) is None
