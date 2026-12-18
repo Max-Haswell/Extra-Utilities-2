@@ -184,6 +184,16 @@ def main() -> int:
         "id.dropBlockAsItem(world, x + dx, y + dy, z + dz, world.getBlockMetadata(x + dx, y + dy, z + dz), 0);",
         "ritual leaf drop uses the leaf's own position and metadata",
     )
+    require(
+        paths["player fake helper"],
+        "if((long)a.stackSize + (long)b.stackSize > (long)a.getMaxStackSize()) {",
+        "canItemsStack rejects merges above the item stack limit",
+    )
+    require(
+        paths["player fake helper"],
+        "if(s.equals(s.toLowerCase()) && !s.isEmpty())",
+        "getFluidName guards substring on empty fluid names",
+    )
 
     assert trade_packet_count(None, 1, 1) is None
     assert trade_packet_count("diamond", None, 1) is None

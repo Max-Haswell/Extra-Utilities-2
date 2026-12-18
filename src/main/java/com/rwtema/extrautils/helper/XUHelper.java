@@ -214,7 +214,10 @@ public class XUHelper {
 
             if(s.equals(fluid.getFluid().getUnlocalizedName())) {
                s = fluid.getFluid().getName();
-               if(s.equals(s.toLowerCase())) {
+               // getName() can be empty for odd fluid registrations; capitalising
+               // it must not call substring(0, 1) on an empty string (SIOOBE on
+               // drum tooltips and fluid GUIs that render this name).
+               if(s.equals(s.toLowerCase()) && !s.isEmpty()) {
                   s = s.substring(0, 1).toUpperCase() + s.substring(1, s.length());
                }
             }
@@ -485,6 +488,14 @@ public class XUHelper {
                }
 
                if(!b.isStackable() || b.stackSize >= b.getMaxStackSize()) {
+                  return false;
+               }
+
+               // The per-stack checks above only look at each stack in
+               // isolation, so a 60-item slot still accepted a 5-item merge
+               // (60 + 5 = 65 > 64). Reject merges whose combined size would
+               // exceed the item's stack limit.
+               if((long)a.stackSize + (long)b.stackSize > (long)a.getMaxStackSize()) {
                   return false;
                }
             }
