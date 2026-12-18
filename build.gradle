@@ -120,6 +120,12 @@ jar {
 // accidentally published with the wrong dependency model.
 task verifyVariantJar {
     dependsOn jar
+    // ForgeGradle wires its in-place MCP->SRG `reobf` task only into
+    // `assemble`; building verifyVariantJar directly (as build-release.sh
+    // does) ships dev-named classes and dies at runtime with NoSuchFieldError
+    // (seen in the v4 release: ItemGlove's Blocks.wool reference). Pull reobf
+    // into this path so every verified artifact is production-named.
+    dependsOn 'reobf'
     doLast {
         def artifact = jar.archivePath
         def entries = [] as Set

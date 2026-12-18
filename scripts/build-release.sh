@@ -61,6 +61,56 @@ for variant in ("client", "server"):
                 raise SystemExit(f"{path}: dependencies are {metadata.get('dependencies')!r}, expected {expected!r}")
             if b"com/gamerforea/eventhelper" not in class_bytes:
                 raise SystemExit(f"{path}: server is missing EventHelper references")
+
+        # ForgeGradle's `reobf` must have rewritten dev (MCP) names to SRG
+        # names; without it the artifact dies at runtime with NoSuchFieldError
+        # (the exact ItemGlove Blocks.wool crash observed in the v4 release).
+        glove = jar.read("com/rwtema/extrautils/item/ItemGlove.class")
+        if glove[:4] != b"\xca\xfe\xba\xbe":
+            raise SystemExit(f"{path}: ItemGlove.class is not a class file")
+        cp_count = int.from_bytes(glove[8:10], "big")
+        pos, i, pool = 10, 1, [None]
+        while i < cp_count:
+            tag = glove[pos]
+            pos += 1
+            if tag == 1:
+                ln = int.from_bytes(glove[pos:pos + 2], "big")
+                pos += 2
+                pool.append(("utf8", glove[pos:pos + ln]))
+                pos += ln
+            elif tag in (5, 6):  # Long/Double occupy two constant pool slots
+                pool.append(None)
+                pos += 8
+                pool.append(None)
+                i += 1
+            elif tag in (7, 8, 16, 19, 20):
+                pool.append((tag, int.from_bytes(glove[pos:pos + 2], "big")))
+                pos += 2
+            elif tag in (3, 4, 9, 10, 11, 12, 17, 18):
+                pool.append((tag, int.from_bytes(glove[pos:pos + 4], "big")))
+                pos += 4
+            elif tag == 15:
+                pool.append((15,))
+                pos += 3
+            else:
+                raise SystemExit(f"{path}: unexpected constant pool tag {tag}")
+            i += 1
+
+        def utf8(idx):
+            return pool[idx][1].decode("utf-8", "replace")
+
+        blocks_field_refs = []
+        for entry in pool:
+            if entry and entry[0] == 9:  # Fieldref: class_idx << 16 | name_and_type_idx
+                value = entry[1]
+                class_entry = pool[value >> 16]
+                nat = pool[value & 0xFFFF]
+                if class_entry and class_entry[0] == 7 and nat and nat[0] == 12:
+                    blocks_field_refs.append((utf8(class_entry[1]), utf8(nat[1] >> 16)))
+        if ("net/minecraft/init/Blocks", "wool") in blocks_field_refs:
+            raise SystemExit(f"{path}: ItemGlove still references MCP-named Blocks.wool; reobf did not run")
+        if not any(cls == "net/minecraft/init/Blocks" and name.startswith("field_") for cls, name in blocks_field_refs):
+            raise SystemExit(f"{path}: ItemGlove has no SRG-named Blocks reference; unexpected reobf output")
     print(f"verified {path}")
 PY
 
