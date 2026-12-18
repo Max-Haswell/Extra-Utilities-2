@@ -1,129 +1,139 @@
 package com.rwtema.extrautils.network;
 
-import cpw.mods.fml.common.network.internal.FMLProxyPacket;
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 import io.netty.buffer.ByteBuf;
-import io.netty.buffer.Unpooled;
+import io.netty.channel.ChannelHandlerContext;
+import java.io.IOException;
+import java.nio.charset.Charset;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.CompressedStreamTools;
+import net.minecraft.nbt.NBTSizeTracker;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.network.PacketBuffer;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.IChatComponent;
-
-import java.io.ByteArrayInputStream;
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
+import net.minecraft.util.Vec3;
+import net.minecraft.util.IChatComponent.Serializer;
 
 public abstract class XUPacketBase {
-	public abstract void writeData(ByteBuf data);
+   public abstract void writeData(ByteBuf var1) throws Exception;
 
-	public abstract void readData(ByteBuf data);
+   public void writeVec(ByteBuf data, Vec3 vec3) {
+      data.writeFloat((float)vec3.xCoord);
+      data.writeFloat((float)vec3.yCoord);
+      data.writeFloat((float)vec3.zCoord);
+   }
 
-	public abstract byte getID();
+   public void writeChatComponent(ByteBuf data, IChatComponent chatComponent) {
+      this.writeString(data, Serializer.func_150696_a(chatComponent));
+   }
 
-	public abstract void handleClientSide(EntityPlayer player);
+   public IChatComponent readChatComponent(ByteBuf data) {
+      // issue #715: malformed chat JSON must not kill the packet pipeline;
+      // fall back to empty chat text instead of propagating the parser error.
+      try {
+         return Serializer.func_150699_a(this.readString(data));
+      } catch (RuntimeException var3) {
+         return new ChatComponentText("");
+      }
+   }
 
-	public abstract void handleServerSide(EntityPlayer player);
+   public abstract void readData(EntityPlayer var1, ByteBuf var2);
 
-	public FMLProxyPacket toFMLProxyPacket() {
-		ByteBuf payLoad = Unpooled.buffer();
+   public Vec3 readVec(ByteBuf data) {
+      return Vec3.createVectorHelper((double)data.readFloat(), (double)data.readFloat(), (double)data.readFloat());
+   }
 
-		payLoad.writeByte(4);
-		payLoad.writeByte(getID());
-		writeData(payLoad);
+   public abstract void doStuffServer(ChannelHandlerContext var1);
 
-		return new FMLProxyPacket(payLoad.copy(), "EXU");
-	}
+   @SideOnly(Side.CLIENT)
+   public abstract void doStuffClient();
 
-	public void writeTo(ByteBuf data) {
-		ByteBuf payLoad = Unpooled.buffer();
+   public abstract boolean isValidSenderSide(Side var1);
 
-		payLoad.writeByte(getID());
-		writeData(payLoad);
+   public void writeString(ByteBuf data, String string) {
+      byte[] stringData = string.getBytes(Charset.forName("UTF-8"));
+      data.writeShort(stringData.length);
+      data.writeBytes(stringData);
+   }
 
-		data.writeBytes(payLoad.copy());
+   public String readString(ByteBuf data) {
+      // issue #715: the length prefix is attacker-controlled; cap the read to
+      // the bytes that are actually readable instead of trusting it.
+      int length = Math.min(data.readUnsignedShort(), data.readableBytes());
+      byte[] bytes = new byte[length];
+      data.readBytes(bytes);
+      return new String(bytes, Charset.forName("UTF-8"));
+   }
 
-		payLoad.release();
-	}
+   public void writeNBT(ByteBuf data, NBTTagCompound tag) {
+      if(tag == null) {
+         data.writeShort(-1);
+      } else {
+         try {
+            byte[] compressed = CompressedStreamTools.compress(tag);
+            data.writeShort(compressed.length);
+            data.writeBytes(compressed);
+         } catch (IOException var4) {
+            var4.printStackTrace();
+         }
 
-	// issue #715: packet length fields come from the network and must never be
-	// trusted as buffer sizes; malformed packets take a typed empty-string
-	// fallback instead of throwing past the current readable window.
-	public static String readString(ByteBuf in) {
-		int length = Math.min(in.readUnsignedShort(), in.readableBytes());
-		byte[] data = new byte[length];
-		in.readBytes(data);
+      }
 
-		try {
-			return new String(data, StandardCharsets.UTF_8);
-		} catch (RuntimeException e) {
-			return "";
-		}
-	}
+   }
 
-	// issue #715: a claimed NBT byte count is capped by the bytes that are
-	// actually readable; malformed NBT falls back to an empty compound instead
-	// of propagating an IOException that the 1.7.10 decoder treats as fatal.
-	public static NBTTagCompound readNBT(ByteBuf in) {
-		int length = in.readInt();
-		if (length <= 0 || length > in.readableBytes())
-			return new NBTTagCompound();
+   public NBTTagCompound readNBT(ByteBuf data) {
+      int length = data.readShort();
+      if(length <= 0) {
+         return null;
+      }
 
-		byte[] bytes = new byte[length];
-		in.readBytes(bytes);
-		try {
-			DataInputStream stream = new DataInputStream(new ByteArrayInputStream(bytes));
-			return CompressedStreamTools.read(stream);
-		} catch (IOException e) {
-			return new NBTTagCompound();
-		} catch (RuntimeException e) {
-			return new NBTTagCompound();
-		}
-	}
+      // issue #715: a malformed oversized length must take the same null path
+      // as a missing tag instead of reading past the buffer.
+      if(length > data.readableBytes()) {
+         return null;
+      }
 
-	// issue #715: chat payloads are not guaranteed to be valid UTF-8 or sized
-	// for IChatComponent; a malformed component becomes empty chat text.
-	public static IChatComponent readChatComponent(ByteBuf in) {
-		try {
-			return IChatComponent.Serializer.func_150699_a(readString(in));
-		} catch (RuntimeException e) {
-			return new ChatComponentText("");
-		}
-	}
+      byte[] bytes = new byte[length];
+      data.readBytes(bytes);
 
-	public static void writeString(ByteBuf out, String value) {
-		byte[] data = (value == null ? "" : value).getBytes(StandardCharsets.UTF_8);
-		int length = data.length;
-		if (length > 0x7fff)
-			length = 0x7fff;
-		out.writeShort(length);
-		out.writeBytes(data, 0, length);
-	}
+      try {
+         return CompressedStreamTools.func_152457_a(bytes, NBTSizeTracker.field_152451_a);
+      } catch (IOException var5) {
+         var5.printStackTrace();
+         return null;
+      }
+   }
 
-	public static void writeNBT(ByteBuf out, NBTTagCompound value) throws IOException {
-		if (value == null) {
-			out.writeInt(-1);
-			return;
-		}
+   public void writeItemStack(ByteBuf data, ItemStack item) {
+      if(item == null) {
+         data.writeShort(-1);
+      } else {
+         data.writeShort(Item.getIdFromItem(item.getItem()));
+         data.writeByte(item.stackSize);
+         data.writeShort(item.getItemDamage());
+         NBTTagCompound nbttagcompound = null;
+         if(item.getItem().isDamageable() || item.getItem().getShareTag()) {
+            nbttagcompound = item.stackTagCompound;
+         }
 
-		ByteBuf buf = Unpooled.buffer();
-		DataOutputStream stream = new io.netty.buffer.ByteBufOutputStream(buf);
-		CompressedStreamTools.write(value, stream);
-		byte[] bytes = new byte[buf.readableBytes()];
-		buf.readBytes(bytes);
+         this.writeNBT(data, nbttagcompound);
+      }
 
-		out.writeInt(bytes.length);
-		out.writeBytes(bytes);
-		buf.release();
-	}
+   }
 
-	public static void writeChatComponent(ByteBuf out, IChatComponent value) {
-		writeString(out, value == null ? "" : IChatComponent.Serializer.func_150688_b(value));
-	}
+   public ItemStack readItemStack(ByteBuf data) {
+      ItemStack itemstack = null;
+      short id = data.readShort();
+      if(id >= 0) {
+         byte stackSize = data.readByte();
+         short metadata = data.readShort();
+         itemstack = new ItemStack(Item.getItemById(id), stackSize, metadata);
+         itemstack.stackTagCompound = this.readNBT(data);
+      }
 
-	public static ByteBuf wrapPacketBuffer(PacketBuffer buffer) {
-		return buffer;
-	}
+      return itemstack;
+   }
 }

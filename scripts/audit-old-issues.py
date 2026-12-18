@@ -174,7 +174,7 @@ MANUAL: Dict[int, Dict[str, str]] = {
     },
     715: {
         "classification": "targeted-patch-needs-validation",
-        "reason": "The reported oversized chat packet now takes a bounded readString/readNBT path with an empty-string/empty-NBT fallback; Forge packet linkage still needs runtime confirmation.",
+        "reason": "The reported oversized chat packet now takes a bounded readString and a readableBytes-guarded readNBT (null path, same as a missing tag) with an empty chat component fallback, while keeping the 1.2.12 overlay packet API; Forge packet linkage still needs runtime confirmation.",
         "code": "src/main/java/com/rwtema/extrautils/network/XUPacketBase.java",
     },
     712: {

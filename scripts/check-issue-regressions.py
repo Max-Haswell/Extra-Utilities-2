@@ -70,13 +70,26 @@ def main() -> int:
     require(paths["filter container"], "if (!this.isActiveFilter())\n\t\t\treturn null;", "stale slotClick guard")
     require(paths["filter container"], "if (!this.isActiveFilter())\n\t\t\treturn item;", "stale clickItemStack guard")
     require(paths["filter container"], "return this.isActiveFilter();\n\t\t// TODO gamerforEA code end", "active canInteractWith guard")
-    require(paths["packet base"], "int length = Math.min(in.readUnsignedShort(), in.readableBytes());", "bounded readString length")
-    require(paths["packet base"], "in.readBytes(data);", "readBytes on bounded packet buffer")
-    require(paths["packet base"], "if (length <= 0 || length > in.readableBytes())", "readNBT readableBytes bound")
-    require(paths["packet base"], "new DataInputStream(new ByteArrayInputStream(bytes))", "bounded NBT decode input")
+    require(
+        paths["packet base"],
+        "int length = Math.min(data.readUnsignedShort(), data.readableBytes());",
+        "bounded readString length",
+    )
+    require(paths["packet base"], "if(length > data.readableBytes())", "readNBT readableBytes bound")
     require(paths["packet base"], 'new ChatComponentText("")', "malformed chat component fallback")
-    require(paths["packet base"], "(value == null ? \"\" : value).getBytes(StandardCharsets.UTF_8)", "null-safe writeString")
-    require(paths["packet base"], "if (length > 0x7fff)", "writeString length cap")
+    require(paths["packet base"], "Serializer.func_150696_a(chatComponent)", "canonical chat serializer name")
+    require(
+        paths["packet base"],
+        "public abstract void readData(EntityPlayer var1, ByteBuf var2);",
+        "overlay-compatible readData signature",
+    )
+    require(paths["packet base"], "public ItemStack readItemStack(ByteBuf data)", "overlay item stack reader")
+    require(paths["packet base"], "public void writeString(ByteBuf data, String string)", "instance writeString")
+    packet_source = paths["packet base"].read_text(encoding="utf-8")
+    for wrong_api in ("toFMLProxyPacket", "wrapPacketBuffer", "handleClientSide", "handleServerSide"):
+        assert wrong_api not in packet_source, (
+            f"XUPacketBase must match the 1.2.12 overlay packet API; found {wrong_api}"
+        )
     require(
         paths["magical wood recipe"],
         "if(short1 < 0 || short1 >= Enchantment.enchantmentsList.length || Enchantment.enchantmentsList[short1] == null)",
