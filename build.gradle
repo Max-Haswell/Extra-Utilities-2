@@ -94,6 +94,17 @@ processResources {
             eventHelperDependency: eventHelperDependency
         )
     }
+    // FML (GTNH/Cleanroom line) resolves the mod version from this jar-root
+    // file when @Mod has no version element; without it the loader logs a
+    // "missing the required element 'version'" warning on every launch.
+    filesMatching('version.properties') {
+        expand(
+            version: project.version,
+            mcversion: '1.7.10',
+            eventHelperVersion: eventHelperVersion,
+            eventHelperDependency: eventHelperDependency
+        )
+    }
 }
 
 jar {

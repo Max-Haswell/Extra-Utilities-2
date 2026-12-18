@@ -55,6 +55,13 @@ for variant in ("client", "server"):
             raise SystemExit(f"{path}: logoFile is {metadata.get('logoFile')!r}, expected 'pack.png'")
         if "pack.png" not in jar.namelist():
             raise SystemExit(f"{path}: pack.png missing from jar root (mod list logo)")
+        if "version.properties" not in jar.namelist():
+            raise SystemExit(f"{path}: version.properties missing from jar root")
+        version_props = jar.read("version.properties").decode("utf-8", "replace")
+        if f"ExtraUtilities.version={version}" not in version_props:
+            raise SystemExit(
+                f"{path}: version.properties does not carry ExtraUtilities.version={version}"
+            )
         for sentinel in (
             "assets/extrautils/textures/blocks/generator_base_0_0.png",
             "assets/extrautils/textures/blocks/supergenerators/sgenerator_base_2_1.png",
