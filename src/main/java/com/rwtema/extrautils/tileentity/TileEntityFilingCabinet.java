@@ -37,7 +37,9 @@ public class TileEntityFilingCabinet extends TileEntity implements IInventory
 			{
 				for (int j = 0; j < b.length; ++j)
 				{
-					if (element == a[j])
+					// issue #481: compared element against a[j] (own array) instead of b[j],
+					// so any two ore-dict items were treated as a match (and a[j] could go out of bounds)
+					if (element == b[j])
 						return true;
 				}
 			}

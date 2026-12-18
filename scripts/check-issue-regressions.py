@@ -52,6 +52,9 @@ def main() -> int:
         "filter container": ROOT / "src/main/java/com/rwtema/extrautils/gui/ContainerFilter.java",
         "packet base": ROOT / "src/main/java/com/rwtema/extrautils/network/XUPacketBase.java",
         "magical wood recipe": ROOT / "src/main/java/com/rwtema/extrautils/crafting/RecipeMagicalWood.java",
+        "filing cabinet": ROOT / "src/main/java/com/rwtema/extrautils/tileentity/TileEntityFilingCabinet.java",
+        "portal link": ROOT / "src/main/java/com/rwtema/extrautils/block/BlockPortal.java",
+        "tinkers lang": ROOT / "src/main/resources/assets/extrautils/lang/en_US.lang",
     }
     require(paths["trading post"], "if (recipes == null)", "null merchant recipe guard")
     require(paths["block registry"], "value != null && value.blackList", "null registry map guard")
@@ -100,6 +103,31 @@ def main() -> int:
         "package com.rwtema.extrautils.crafting;",
         "magical wood recipe src shadow",
     )
+    require(
+        paths["filing cabinet"],
+        "if (element == b[j])",
+        "issue #481 ore-dict intersection compares against array b",
+    )
+    require(
+        paths["portal link"],
+        "private static final String ENTRY_PORTAL_TAG = \"xuEntryPortal\";",
+        "issue #567 entry portal tag",
+    )
+    require(
+        paths["portal link"],
+        "restoreEntryPortal(thePlayer);",
+        "issue #567 entry portal restore before return transfer",
+    )
+    require(
+        paths["tinkers lang"],
+        "material.bedrockium=Bedrockium",
+        "issue #791 stripped TConstruct material alias",
+    )
+    require(
+        paths["tinkers lang"],
+        "material.extrautils.bedrockium=Bedrockium",
+        "original material.extrautils key preserved",
+    )
 
     assert trade_packet_count(None, 1, 1) is None
     assert trade_packet_count("diamond", None, 1) is None
@@ -146,6 +174,13 @@ def main() -> int:
     assert by_number[494]["scope"] == "current-1.7.10-line"
     assert by_number[1218]["scope"] == "other-minecraft-version"
     assert by_number[1218]["applicable_to_current_line"] is False
+    assert by_number[481]["disposition"] == "targeted-patch-validation"
+    assert by_number[567]["disposition"] == "targeted-patch-validation"
+    assert by_number[791]["disposition"] == "targeted-patch-validation"
+    assert by_number[1100]["disposition"] == "already-covered"
+    assert by_number[852]["disposition"] == "already-covered"
+    assert by_number[615]["disposition"] == "feature-or-design-review"
+    assert by_number[767]["disposition"] == "third-party-boundary"
     assert len({record["url"] for record in normalized}) == 1229, "normalized URLs must be unique"
     for number in (405, 456, 475, 492, 494, 532, 633, 652, 685, 715, 835, 1800):
         assert f"[#{number}]" in report, f"missing reviewed issue #{number} in audit report"

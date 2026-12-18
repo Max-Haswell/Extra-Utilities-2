@@ -212,6 +212,91 @@ MANUAL: Dict[int, Dict[str, str]] = {
         "reason": "Same removed-transferBC family as #532; generator output on this line is RF-only through IEnergyReceiver with the blockExists guard.",
         "code": "src/main/java/com/rwtema/extrautils/tileentity/generators/TileEntityGenerator.java",
     },
+    481: {
+        "classification": "targeted-patch-needs-validation",
+        "reason": "Statically confirmed: arrayContain compared element against a[j] (its own array) instead of b[j], so any two ore-dict items matched (filing cabinet accepted stone/sandstone/iron after cobble) and b.length>a.length could index out of bounds; the overlay TileEntityFilingCabinet now intersects a with b.",
+        "code": "src/main/java/com/rwtema/extrautils/tileentity/TileEntityFilingCabinet.java",
+    },
+    567: {
+        "classification": "targeted-patch-needs-validation",
+        "reason": "BlockPortal's exit branch called transferPlayerToDimension with the player's position inside the custom dimension as the overworld arrival hint, so returns landed at world spawn or at a foreign portal; the overlay now saves the clicked entry portal into player NBT and restores it before the return transfer.",
+        "code": "src/main/java/com/rwtema/extrautils/block/BlockPortal.java",
+    },
+    791: {
+        "classification": "targeted-patch-needs-validation",
+        "reason": "TConstruct builds material.<name> lang keys without the extrautils prefix; our en_US.lang overlay now ships stripped aliases (material.bedrockium, material.magicwood, material.unstableIngot and .ability variants) alongside the original material.extrautils.* keys.",
+        "code": "src/main/resources/assets/extrautils/lang/en_US.lang",
+    },
+    1100: {
+        "classification": "already-fixed",
+        "reason": "Works as designed: the FuzzyMeta flag (filter+stick recipe) still compares NBT, and the separate filter+wool recipe sets FuzzyNBT; matching enchanted bows to a plain-bow filter requires the FuzzyNBT flag, so the report is a misunderstanding, not a defect.",
+        "code": "src/main/java/com/rwtema/extrautils/item/ItemNodeUpgrade.java",
+    },
+    852: {
+        "classification": "already-fixed",
+        "reason": "The bundled NEI (2.9.32-GTNH) reads CraftingManager.getRecipeList() live on every query (ShapedRecipeHandler), so registering recipes during preInit does not hide them from the R lookup on this stack.",
+        "code": "src/main/java/com/rwtema/extrautils/ExtraUtilsMod.java",
+    },
+    842: {
+        "classification": "request-reproduction-details",
+        "reason": "EnderConstructorRecipesHandler.postInit intentionally moves the ender quarry recipe out of CraftingManager into the Ender Constructor (default QEDItems contains tile.extrautils:enderQuarry); before any patch we need confirmation of whether the recipe was expected only in the QED plus the pack's QEDEnabled/QEDItems config.",
+        "code": "",
+    },
+    767: {
+        "classification": "third-party-integration",
+        "reason": "Thaumcraft aspect backtrace versus ExU recipe-injection timing; the issue itself records 'no known solution' dating back to 1.2.4 and needs a minimal Thaumcraft pack to localize the first failing owner.",
+        "code": "",
+    },
+    782: {
+        "classification": "third-party-integration",
+        "reason": "The stabilized division sigil reportedly fails only with DragonAPI and TConstruct installed; build a minimal pack with those mods before touching ItemDivisionSigil.",
+        "code": "",
+    },
+    615: {
+        "classification": "feature-or-design-review",
+        "reason": "OpenComputers adapter support for drums is a feature request: neither this fork nor upstream ExU ships any li.cil.oc integration, so exposing drums needs a new driver plus an OC API dependency and a design review.",
+        "code": "",
+    },
+    1784: {
+        "classification": "request-reproduction-details",
+        "reason": "Screenshot-only report about the advanced filling cabinet GUI when it holds enchanted items; we cannot see the defect from the body text and need a description of what is wrong or a crash log.",
+        "code": "",
+    },
+    1752: {
+        "classification": "request-reproduction-details",
+        "reason": "Storage Drawers drain report with a video on FTB Infinity Evolved Skyblock; needs a minimal Storage Drawers repro to show whether items are lost in our transfer node/filter path or inside the drawer inventory.",
+        "code": "",
+    },
+    1063: {
+        "classification": "request-reproduction-details",
+        "reason": "Static review: BlockEnderLily.checkAndDropBlock keeps the lily on dirt (canBlockStay accepts grass/dirt/farmland/end stone), so the popping needs server-side details: block below at pop time, server log and other mods.",
+        "code": "",
+    },
+    917: {
+        "classification": "request-reproduction-details",
+        "reason": "BlockPortal.transferPlayer has no op/owner gate; the op-only symptom most likely comes from vanilla spawn protection or a server plugin. Need spawn-protection value from server.properties and the exact failure behavior.",
+        "code": "",
+    },
+    837: {
+        "classification": "request-reproduction-details",
+        "reason": "Image-only report (sphere instead of cuboid when an Autonomous Activator feeds an enhanced building block); needs step-by-step reproduction to decide whether the fault is in wand placement or the activator.",
+        "code": "",
+    },
+    632: {
+        "classification": "request-reproduction-details",
+        "reason": "Non-deterministic wand lag reported on 1.2.5; static review of ItemBuildersWand shows bounded loops (maxBlocks 9/49) with no unbounded allocation. Needs a repro/profile on the current build.",
+        "code": "",
+    },
+    803: {
+        "classification": "request-reproduction-details",
+        "reason": "The outline renderer exists and is intact (EventHandlerClient.BuildersWandRender on DrawBlockHighlightEvent); need the reporter's alt-sneak config, which face is targeted, and whether another mod cancels the highlight event.",
+        "code": "",
+    },
+    703: {
+        "classification": "request-reproduction-details",
+        "reason": "TileEntityDrum fill/drain correctly delegate to FluidTank with doFill/doDrain flags, so no static double-count is visible; the Railcraft tank duplication needs a minimal Railcraft repro on the current build.",
+        "code": "",
+    },
 }
 
 

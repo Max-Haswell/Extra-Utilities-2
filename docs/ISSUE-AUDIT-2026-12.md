@@ -37,8 +37,11 @@ gh api --paginate 'repos/rwtema/extrautilities_old_issues/issues?state=all&per_p
 | [#715](https://github.com/rwtema/extrautilities_old_issues/issues/715) | The reported oversized chat packet now takes a bounded readString and a readableBytes-guarded readNBT (null path, same as a missing tag) with an empty chat component fallback, while keeping the 1.2.12 overlay packet API; Forge packet linkage still needs runtime confirmation. | `src/main/java/com/rwtema/extrautils/network/XUPacketBase.java` |
 | [#1800](https://github.com/rwtema/extrautilities_old_issues/issues/1800) | The hotbar number-key swap leaves ContainerFilter bound to the replaced item; slotClick, clickItemStack and canInteractWith now revalidate the current filter before writing. | `src/main/java/com/rwtema/extrautils/gui/ContainerFilter.java` |
 | [#475](https://github.com/rwtema/extrautilities_old_issues/issues/475) | The archived crafting crash reaches RecipeMagicalWood.getEnchantmentLevel where Enchantment.enchantmentsList[short1] is dereferenced without a null/range check; the src copy now skips unregistered or out-of-range book enchantment ids. | `src/main/java/com/rwtema/extrautils/crafting/RecipeMagicalWood.java` |
+| [#481](https://github.com/rwtema/extrautilities_old_issues/issues/481) | Statically confirmed: arrayContain compared element against a[j] (its own array) instead of b[j], so any two ore-dict items matched (filing cabinet accepted stone/sandstone/iron after cobble) and b.length>a.length could index out of bounds; the overlay TileEntityFilingCabinet now intersects a with b. | `src/main/java/com/rwtema/extrautils/tileentity/TileEntityFilingCabinet.java` |
+| [#567](https://github.com/rwtema/extrautilities_old_issues/issues/567) | BlockPortal's exit branch called transferPlayerToDimension with the player's position inside the custom dimension as the overworld arrival hint, so returns landed at world spawn or at a foreign portal; the overlay now saves the clicked entry portal into player NBT and restores it before the return transfer. | `src/main/java/com/rwtema/extrautils/block/BlockPortal.java` |
+| [#791](https://github.com/rwtema/extrautilities_old_issues/issues/791) | TConstruct builds material.<name> lang keys without the extrautils prefix; our en_US.lang overlay now ships stripped aliases (material.bedrockium, material.magicwood, material.unstableIngot and .ability variants) alongside the original material.extrautils.* keys. | `src/main/resources/assets/extrautils/lang/en_US.lang` |
 
-Эти 7 reports имеют прямое соответствие между стеком и текущим кодовым путём. Патчи являются targeted source changes, но остаются неподтверждёнными до compile/runtime validation:
+Эти 10 reports имеют прямое соответствие между стеком и текущим кодовым путём. Патчи являются targeted source changes, но остаются неподтверждёнными до compile/runtime validation:
 
 - **#405**: null `MerchantRecipeList` у совместимого merchant больше не разрывает соединение; invalid entries пропускаются, а индекс packet entries остаётся плотным.
 - **#456**: отсутствующая запись в `BlockBreakingRegistry.entries` теперь означает обычный block, а не `NullPointerException` при тике Ender Quarry.
@@ -65,16 +68,20 @@ gh api --paginate 'repos/rwtema/extrautilities_old_issues/issues?state=all&per_p
 | [#532](https://github.com/rwtema/extrautilities_old_issues/issues/532) | The reported Survivalist-generator crash is in transferBC (ExU 1.1.x); neither the 1.2.12 overlay nor this fork contains transferBC, and transmitEnergy guards missing tiles with blockExists before the IEnergyReceiver handoff. | `src/main/java/com/rwtema/extrautils/tileentity/generators/TileEntityGenerator.java` |
 | [#633](https://github.com/rwtema/extrautilities_old_issues/issues/633) | Same removed-transferBC family as #532; the IC2 report hits the MJ path that no longer exists on this line. | `src/main/java/com/rwtema/extrautils/tileentity/generators/TileEntityGenerator.java` |
 | [#835](https://github.com/rwtema/extrautilities_old_issues/issues/835) | Same removed-transferBC family as #532; generator output on this line is RF-only through IEnergyReceiver with the blockExists guard. | `src/main/java/com/rwtema/extrautils/tileentity/generators/TileEntityGenerator.java` |
+| [#1100](https://github.com/rwtema/extrautilities_old_issues/issues/1100) | Works as designed: the FuzzyMeta flag (filter+stick recipe) still compares NBT, and the separate filter+wool recipe sets FuzzyNBT; matching enchanted bows to a plain-bow filter requires the FuzzyNBT flag, so the report is a misunderstanding, not a defect. | `src/main/java/com/rwtema/extrautils/item/ItemNodeUpgrade.java` |
+| [#852](https://github.com/rwtema/extrautilities_old_issues/issues/852) | The bundled NEI (2.9.32-GTNH) reads CraftingManager.getRecipeList() live on every query (ShapedRecipeHandler), so registering recipes during preInit does not hide them from the R lookup on this stack. | `src/main/java/com/rwtema/extrautils/ExtraUtilsMod.java` |
 
 ### Отделены как сторонняя интеграция
 
 | Issue | Почему не принимается как ExU-only fix |
 | [#452](https://github.com/rwtema/extrautilities_old_issues/issues/452) | The stack terminates in Witchery's TileEntityCauldron.fill; it needs a Witchery-compatible integration reproduction, not an ExU-only change. |
 | [#1822](https://github.com/rwtema/extrautilities_old_issues/issues/1822) | The NPE originates in ChromatiCraft ProgressionManager while its tiered block is harvested by the quarry fake player. |
+| [#767](https://github.com/rwtema/extrautilities_old_issues/issues/767) | Thaumcraft aspect backtrace versus ExU recipe-injection timing; the issue itself records 'no known solution' dating back to 1.2.4 and needs a minimal Thaumcraft pack to localize the first failing owner. |
+| [#782](https://github.com/rwtema/extrautilities_old_issues/issues/782) | The stabilized division sigil reportedly fails only with DragonAPI and TConstruct installed; build a minimal pack with those mods before touching ItemDivisionSigil. |
 
 ### Остаточные current-line candidates
 
-После исключения targeted patches, уже покрытых и сторонних reports осталось **72** current-line candidates с высокосигнальными словами/стеками. Они не превращены автоматически в code changes: для каждого нужен runtime reproduction или полный stack trace.
+После исключения targeted patches, уже покрытых и сторонних reports осталось **67** current-line candidates с высокосигнальными словами/стеками. Они не превращены автоматически в code changes: для каждого нужен runtime reproduction или полный stack trace.
 
 | Issue | Title | Areas |
 | [#162](https://github.com/rwtema/extrautilities_old_issues/issues/162) | 1.1.0c crashes on startup with TiC installed | quarry, energy-generators, filters-and-inventories |
@@ -125,7 +132,6 @@ gh api --paginate 'repos/rwtema/extrautilities_old_issues/issues?state=all&per_p
 | [#601](https://github.com/rwtema/extrautilities_old_issues/issues/601) | Duplication bug with nodes when they are moved     | filters-and-inventories |
 | [#613](https://github.com/rwtema/extrautilities_old_issues/issues/613) | Client and Server Crash with "Enchant Changer" Mod | quarry, energy-generators, filters-and-inventories |
 | [#619](https://github.com/rwtema/extrautilities_old_issues/issues/619) | Watering Can Crash  | quarry, energy-generators, mob-spawning, trading-post, filters-and-inventories |
-| [#632](https://github.com/rwtema/extrautilities_old_issues/issues/632) | Builders wand causing lag and huge spikes in memory usage | entities-and-spikes |
 | [#639](https://github.com/rwtema/extrautilities_old_issues/issues/639) | IncompatibleClassChangeError with CodeChicken microblocks. | quarry |
 | [#640](https://github.com/rwtema/extrautilities_old_issues/issues/640) | A problem with Forge Multipart. | quarry, fluid-paths, energy-generators, mob-spawning, filters-and-inventories |
 | [#651](https://github.com/rwtema/extrautilities_old_issues/issues/651) | Crashing when using extra utilities 1.2.6 and tinkers construct 1.8.5 | — |
@@ -134,33 +140,31 @@ gh api --paginate 'repos/rwtema/extrautilities_old_issues/issues?state=all&per_p
 | [#673](https://github.com/rwtema/extrautilities_old_issues/issues/673) | Crash with Thermal Dynamics Servos on 1.2.8 | quarry, fluid-paths, energy-generators, mob-spawning, filters-and-inventories |
 | [#700](https://github.com/rwtema/extrautilities_old_issues/issues/700) | PacketTempChat$1 Error on client login to server. | quarry, fluid-paths, energy-generators, filters-and-inventories |
 | [#701](https://github.com/rwtema/extrautilities_old_issues/issues/701) | Weird crash involving fleeceColorTable, which returned no helpful results from a google search. | quarry, energy-generators, filters-and-inventories |
-| [#703](https://github.com/rwtema/extrautilities_old_issues/issues/703) | Drum duplication bug w/ Railcrafts Tank | fluid-paths |
 | [#714](https://github.com/rwtema/extrautilities_old_issues/issues/714) | Game crashs when extra utilities mixs with thaumcraft when Gregtech is installed | quarry, energy-generators, filters-and-inventories |
 | [#734](https://github.com/rwtema/extrautilities_old_issues/issues/734) | Extra Utilities 1.2.11 crash | quarry |
 | [#763](https://github.com/rwtema/extrautilities_old_issues/issues/763) | Crash about Extra Utilities | quarry, energy-generators, mob-spawning, filters-and-inventories |
 | [#774](https://github.com/rwtema/extrautilities_old_issues/issues/774) | Custom Modpack crashing on startup | quarry, energy-generators, filters-and-inventories |
-| [#842](https://github.com/rwtema/extrautilities_old_issues/issues/842) | Ender Quarry Recipe does not register | quarry, energy-generators, filters-and-inventories |
 | [#857](https://github.com/rwtema/extrautilities_old_issues/issues/857) | IllegalStateException | quarry, energy-generators |
 | [#916](https://github.com/rwtema/extrautilities_old_issues/issues/916) | Ender Quarry Getting stuck on Graphite ore from High Pressure Tanks | quarry, fluid-paths, energy-generators, filters-and-inventories |
 | [#954](https://github.com/rwtema/extrautilities_old_issues/issues/954) | Extra Utilities 1.2.12 + ThaumCraft 4.2.3.5 Game Crash MC 1.7.10 (Crosspost with ThaumCraft) | quarry, fluid-paths, energy-generators, filters-and-inventories |
 | [#988](https://github.com/rwtema/extrautilities_old_issues/issues/988) | [1.7.10] Angel Ring is not working | — |
 | [#996](https://github.com/rwtema/extrautilities_old_issues/issues/996) | Transfer Node Render Crash | quarry, transfer-nodes |
-| [#1100](https://github.com/rwtema/extrautilities_old_issues/issues/1100) | Filter pipe to trash can does not always trash matched items | quarry, transfer-nodes, filters-and-inventories |
 | [#1456](https://github.com/rwtema/extrautilities_old_issues/issues/1456) | Fluid Void (Delete) Bug [MC 1.7.10] [Forge10.13.4.1614] [ExU 1.2.12] [TiCon 1.8.8] | transfer-nodes, fluid-paths, energy-generators |
 | [#1697](https://github.com/rwtema/extrautilities_old_issues/issues/1697) | Minecraft Carpenter's Blocks Mod (1.7.10) Crash | quarry, energy-generators, mob-spawning, filters-and-inventories |
-| [#1752](https://github.com/rwtema/extrautilities_old_issues/issues/1752) | [1.2.12 - 1.7.10 FTB Infinity Evolved Skyblock]Extra Utilities Transfer Node (Item) /w Filter (Ex Nihilo Powders) + Storage Drawers | quarry, transfer-nodes, filters-and-inventories |
 
 ## Итоговая статистика triage
 
 | Classification | Reports |
-| already-fixed | 15 |
-| current-line-candidate-needs-reproduction | 72 |
-| current-line-low-signal | 26 |
-| feature-or-design-request | 154 |
+| already-fixed | 17 |
+| current-line-candidate-needs-reproduction | 67 |
+| current-line-low-signal | 15 |
+| feature-or-design-request | 153 |
+| feature-or-design-review | 1 |
 | mixed-version-needs-triage | 1 |
 | other-minecraft-version | 251 |
-| targeted-patch-needs-validation | 7 |
-| third-party-integration | 2 |
+| request-reproduction-details | 9 |
+| targeted-patch-needs-validation | 10 |
+| third-party-integration | 4 |
 | unspecified-version-needs-triage | 1326 |
 | version-gate | 1 |
 
