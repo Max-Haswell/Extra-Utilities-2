@@ -157,6 +157,14 @@ public class ItemSoul extends Item
 				stack.setItemDamage(0);
 				if (!world.isRemote)
 				{
+					// A player who already carries this penalty would make
+					// applyModifier throw IllegalArgumentException("Modifier is
+					// already applied on this attribute!") on the second soul
+					// crafted; drop the previous modifier first so the new
+					// amount replaces it instead.
+					if (attr != null)
+						a.removeModifier(attr);
+
 					Multimap<String, AttributeModifier> multimap = HashMultimap.create();
 					multimap.put(SharedMonsterAttributes.maxHealth.getAttributeUnlocalizedName(), new AttributeModifier(uuid, "Missing Soul", attrAmount, 2));
 					player.getAttributeMap().applyAttributeModifiers(multimap);

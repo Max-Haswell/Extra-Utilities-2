@@ -60,6 +60,7 @@ def main() -> int:
         "drum sync": ROOT / "src/main/java/com/rwtema/extrautils/tileentity/TileEntityDrum.java",
         "ender constructor gui": ROOT / "src/main/java/com/rwtema/extrautils/tileentity/enderconstructor/DynamicContainerEnderConstructor.java",
         "activation ritual": ROOT / "src/main/java/com/rwtema/extrautils/ActivationRitual.java",
+        "soul item": ROOT / "src/main/java/com/rwtema/extrautils/item/ItemSoul.java",
     }
     require(paths["trading post"], "if (recipes == null)", "null merchant recipe guard")
     require(paths["block registry"], "value != null && value.blackList", "null registry map guard")
@@ -193,6 +194,11 @@ def main() -> int:
         paths["player fake helper"],
         "if(s.equals(s.toLowerCase()) && !s.isEmpty())",
         "getFluidName guards substring on empty fluid names",
+    )
+    require(
+        paths["soul item"],
+        "if (attr != null)\n\t\t\t\t\t\ta.removeModifier(attr);",
+        "soul penalty replaces the previous modifier instead of re-applying its UUID",
     )
 
     assert trade_packet_count(None, 1, 1) is None
