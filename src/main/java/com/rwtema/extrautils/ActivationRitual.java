@@ -157,10 +157,14 @@ public class ActivationRitual {
 										break;
 									}
 
-									if(id instanceof BlockLeaves) {
-										id.dropBlockAsItem(world, x, y, z, world.getBlockMetadata(x, y, z), 0);
-										world.setBlock(x + dx, y + dy, z + dz, Blocks.air);
-									} else if(id instanceof BlockSnow) {
+							if(id instanceof BlockLeaves) {
+								// drop at the leaf's own position with the leaf's
+								// own metadata: the altar-center coordinates made
+								// every leaf drop at the ritual center and rolled
+								// the sapling type from the center block's meta.
+								id.dropBlockAsItem(world, x + dx, y + dy, z + dz, world.getBlockMetadata(x + dx, y + dy, z + dz), 0);
+								world.setBlock(x + dx, y + dy, z + dz, Blocks.air);
+							} else if(id instanceof BlockSnow) {
 										world.setBlock(x + dx, y + dy, z + dz, Blocks.air);
 									} else if(id.getMobilityFlag() == 1 && id != Blocks.redstone_wire) {
 										world.func_147480_a(x + dx, y + dy, z + dz, true);

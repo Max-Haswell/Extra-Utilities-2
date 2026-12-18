@@ -58,6 +58,8 @@ def main() -> int:
         "deep dark chunks": ROOT / "src/main/java/com/rwtema/extrautils/worldgen/Underdark/ChunkProviderUnderdark.java",
         "player fake helper": ROOT / "src/main/java/com/rwtema/extrautils/helper/XUHelper.java",
         "drum sync": ROOT / "src/main/java/com/rwtema/extrautils/tileentity/TileEntityDrum.java",
+        "ender constructor gui": ROOT / "src/main/java/com/rwtema/extrautils/tileentity/enderconstructor/DynamicContainerEnderConstructor.java",
+        "activation ritual": ROOT / "src/main/java/com/rwtema/extrautils/ActivationRitual.java",
     }
     require(paths["trading post"], "if (recipes == null)", "null merchant recipe guard")
     require(paths["block registry"], "value != null && value.blackList", "null registry map guard")
@@ -167,6 +169,21 @@ def main() -> int:
     icon_bytes = law_icon.read_bytes()
     assert icon_bytes[:8] == b"\x89PNG\r\n\x1a\n", "lawSword.png must be a PNG"
     assert len(icon_bytes) > 100, "lawSword.png must contain a real image"
+    require(
+        paths["ender constructor gui"],
+        "getNumParams()\n\t\t{\n\t\t\treturn 2;",
+        "ender constructor EF widget syncs both params",
+    )
+    require(
+        paths["ender constructor gui"],
+        "this.curData[1] instanceof Byte ? (Byte) this.curData[1] == 1",
+        "ender constructor EF widget byte flag",
+    )
+    require(
+        paths["activation ritual"],
+        "id.dropBlockAsItem(world, x + dx, y + dy, z + dz, world.getBlockMetadata(x + dx, y + dy, z + dz), 0);",
+        "ritual leaf drop uses the leaf's own position and metadata",
+    )
 
     assert trade_packet_count(None, 1, 1) is None
     assert trade_packet_count("diamond", None, 1) is None

@@ -77,7 +77,7 @@ public class DynamicContainerEnderConstructor extends DynamicContainer
 		@Override
 		public int getNumParams()
 		{
-			return 1;
+			return 2;
 		}
 
 		@Override
@@ -89,7 +89,7 @@ public class DynamicContainerEnderConstructor extends DynamicContainer
 		@Override
 		public String getConstructedText()
 		{
-			return this.curData != null && this.curData.length == 2 && this.curData[0] instanceof Float && this.curData[1] instanceof Boolean ? (Byte) this.curData[1] == 1 ? "Ender-Flux: " + (Float) this.curData[0] / 1000.0F + " EF" : "" : "";
+			return this.curData != null && this.curData.length == 2 && this.curData[0] instanceof Float && this.curData[1] instanceof Byte ? (Byte) this.curData[1] == 1 ? "Ender-Flux: " + (Float) this.curData[0] / 1000.0F + " EF" : "" : "";
 		}
 	}
 }
