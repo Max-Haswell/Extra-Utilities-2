@@ -11,6 +11,19 @@ if [[ -z "$release_label" ]]; then
     release_label=$(scripts/resolve-release-version.sh)
 fi
 
+# Russian descriptions for legacy English commit subjects. New commits are
+# written in Russian and pass through unchanged; an unmapped English subject
+# falls back to a generic Russian line (the commit link keeps the detail).
+declare -A RUSSIAN_SUBJECTS=(
+    [d733202]="Подготовлен план устранения всех открытых issues"
+    [a6f07e4]="Восстановлены целевые проверки #652 #715 #1800, обновлена документация триажа issues"
+    [28a3724]="Добавлен guard зачарования Magical Wood (#475), покрыто удалённое семейство transferBC"
+    [7d5ff26]="Сборка вариантов джаров прогоняет reobf и проверяет SRG-имена (фикс NoSuchFieldError: wool)"
+    [b6ef00b]="Восстановлен API пакетов 1.2.12 в XUPacketBase с ограничениями чтения #715"
+    [f9e0818]="Каждый push автоматически публикует новую последовательную версию релиза"
+    [ae928c1]="Описания релизов генерируются из коммитов после предыдущего релиза"
+)
+
 # List the commits that went into this release: everything after the highest
 # release below the current label (release labels are sequential). The tags
 # are scanned from both the local clone and the remote because release tags
@@ -68,9 +81,17 @@ else
     n=0
     while IFS=$'\t' read -r sha subject; do
         n=$((n + 1))
-        subject=${subject//|/\\|}
         short_sha=${sha:0:7}
-        changes+=$'\n'"| $n | $subject | [${short_sha}](https://github.com/${repository}/commit/${sha}) |"
+        description=${RUSSIAN_SUBJECTS[$short_sha]:-}
+        if [[ -z "$description" ]]; then
+            if LC_ALL=C grep -q '[^ -~]' <<<"$subject"; then
+                description=$subject
+            else
+                description="Техническое обновление"
+            fi
+        fi
+        description=${description//|/\\|}
+        changes+=$'\n'"| $n | $description | [${short_sha}](https://github.com/${repository}/commit/${sha}) |"
     done < <(git log --reverse --format='%H%x09%s' "$range" | tail -n "$shown")
     if (( total > shown )); then
         changes+=$'\n\n'
