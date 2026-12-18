@@ -51,6 +51,7 @@ def main() -> int:
         "golden bag drops": ROOT / "src/main/java/com/rwtema/extrautils/EventHandlerServer.java",
         "filter container": ROOT / "src/main/java/com/rwtema/extrautils/gui/ContainerFilter.java",
         "packet base": ROOT / "src/main/java/com/rwtema/extrautils/network/XUPacketBase.java",
+        "magical wood recipe": ROOT / "src/main/java/com/rwtema/extrautils/crafting/RecipeMagicalWood.java",
     }
     require(paths["trading post"], "if (recipes == null)", "null merchant recipe guard")
     require(paths["block registry"], "value != null && value.blackList", "null registry map guard")
@@ -76,6 +77,16 @@ def main() -> int:
     require(paths["packet base"], 'new ChatComponentText("")', "malformed chat component fallback")
     require(paths["packet base"], "(value == null ? \"\" : value).getBytes(StandardCharsets.UTF_8)", "null-safe writeString")
     require(paths["packet base"], "if (length > 0x7fff)", "writeString length cap")
+    require(
+        paths["magical wood recipe"],
+        "if(short1 < 0 || short1 >= Enchantment.enchantmentsList.length || Enchantment.enchantmentsList[short1] == null)",
+        "enchantment id range/null guard",
+    )
+    require(
+        paths["magical wood recipe"],
+        "package com.rwtema.extrautils.crafting;",
+        "magical wood recipe src shadow",
+    )
 
     assert trade_packet_count(None, 1, 1) is None
     assert trade_packet_count("diamond", None, 1) is None
@@ -123,8 +134,8 @@ def main() -> int:
     assert by_number[1218]["scope"] == "other-minecraft-version"
     assert by_number[1218]["applicable_to_current_line"] is False
     assert len({record["url"] for record in normalized}) == 1229, "normalized URLs must be unique"
-    for number in (405, 456, 494, 652, 685, 715, 1800):
-        assert f"[#{number}]" in report, f"missing targeted issue #{number} in audit report"
+    for number in (405, 456, 475, 492, 494, 532, 633, 652, 685, 715, 835, 1800):
+        assert f"[#{number}]" in report, f"missing reviewed issue #{number} in audit report"
     assert "Точечные патчи, ожидающие compile/runtime validation" in report
     assert "[#1822]" in report and "ChromatiCraft" in report
     assert "Targeted source changes in this fork" in open_plan

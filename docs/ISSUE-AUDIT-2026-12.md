@@ -1,6 +1,6 @@
 # Архивный аудит `rwtema/extrautilities_old_issues`
 
-Дата локального аудита: **2026-12-17**. Текущая ветка: `arena/37828ce3-extra-utilities-2`; поддерживаемая линия fork: Minecraft 1.7.10 / Extra Utilities 1.2.x.
+Дата локального аудита: **2026-12-18**. Текущая ветка: `arena/37828ce3-extra-utilities-2`; поддерживаемая линия fork: Minecraft 1.7.10 / Extra Utilities 1.2.x.
 
 ## Охват
 
@@ -36,8 +36,9 @@ gh api --paginate 'repos/rwtema/extrautilities_old_issues/issues?state=all&per_p
 | [#652](https://github.com/rwtema/extrautilities_old_issues/issues/652) | The archived NPE reaches EventHandlerServer.captureGoldenBagDrop; the drop path now checks the event, entity, player and drops before dereferencing EntityItem. | `src/main/java/com/rwtema/extrautils/EventHandlerServer.java` |
 | [#715](https://github.com/rwtema/extrautilities_old_issues/issues/715) | The reported oversized chat packet now takes a bounded readString/readNBT path with an empty-string/empty-NBT fallback; Forge packet linkage still needs runtime confirmation. | `src/main/java/com/rwtema/extrautils/network/XUPacketBase.java` |
 | [#1800](https://github.com/rwtema/extrautilities_old_issues/issues/1800) | The hotbar number-key swap leaves ContainerFilter bound to the replaced item; slotClick, clickItemStack and canInteractWith now revalidate the current filter before writing. | `src/main/java/com/rwtema/extrautils/gui/ContainerFilter.java` |
+| [#475](https://github.com/rwtema/extrautilities_old_issues/issues/475) | The archived crafting crash reaches RecipeMagicalWood.getEnchantmentLevel where Enchantment.enchantmentsList[short1] is dereferenced without a null/range check; the src copy now skips unregistered or out-of-range book enchantment ids. | `src/main/java/com/rwtema/extrautils/crafting/RecipeMagicalWood.java` |
 
-Эти 6 reports имеют прямое соответствие между стеком и текущим кодовым путём. Патчи являются targeted source changes, но остаются неподтверждёнными до compile/runtime validation:
+Эти 7 reports имеют прямое соответствие между стеком и текущим кодовым путём. Патчи являются targeted source changes, но остаются неподтверждёнными до compile/runtime validation:
 
 - **#405**: null `MerchantRecipeList` у совместимого merchant больше не разрывает соединение; invalid entries пропускаются, а индекс packet entries остаётся плотным.
 - **#456**: отсутствующая запись в `BlockBreakingRegistry.entries` теперь означает обычный block, а не `NullPointerException` при тике Ender Quarry.
@@ -60,6 +61,10 @@ gh api --paginate 'repos/rwtema/extrautilities_old_issues/issues?state=all&per_p
 | [#883](https://github.com/rwtema/extrautilities_old_issues/issues/883) | Transfer-node extraction batches markDirty calls while a buffer is being processed. | `src/main/java/com/rwtema/extrautils/tileentity/transfernodes/TileEntityTransferNode.java` |
 | [#463](https://github.com/rwtema/extrautilities_old_issues/issues/463) | TileEntityGenerator already negotiates through IEnergyReceiver, which covers the reported Ender IO generator handoff; confirm with an integration fixture. | `src/main/java/com/rwtema/extrautils/tileentity/generators/TileEntityGenerator.java` |
 | [#685](https://github.com/rwtema/extrautilities_old_issues/issues/685) | PipeFilter and PipeCrossOver already use bounded connection-query depth and a recursion guard; keep the existing coverage and add regression checks for the reported loop. | `src/main/java/com/rwtema/extrautils/tileentity/transfernodes/pipes/PipeCrossOver.java` |
+| [#492](https://github.com/rwtema/extrautilities_old_issues/issues/492) | Same removed-transferBC family as #532: the crashing MJ path from ExU 1.1.x is absent from both the 1.2.12 overlay and this fork, and transmitEnergy now guards unloaded chunks with blockExists before the IEnergyReceiver handoff. | `src/main/java/com/rwtema/extrautils/tileentity/generators/TileEntityGenerator.java` |
+| [#532](https://github.com/rwtema/extrautilities_old_issues/issues/532) | The reported Survivalist-generator crash is in transferBC (ExU 1.1.x); neither the 1.2.12 overlay nor this fork contains transferBC, and transmitEnergy guards missing tiles with blockExists before the IEnergyReceiver handoff. | `src/main/java/com/rwtema/extrautils/tileentity/generators/TileEntityGenerator.java` |
+| [#633](https://github.com/rwtema/extrautilities_old_issues/issues/633) | Same removed-transferBC family as #532; the IC2 report hits the MJ path that no longer exists on this line. | `src/main/java/com/rwtema/extrautils/tileentity/generators/TileEntityGenerator.java` |
+| [#835](https://github.com/rwtema/extrautilities_old_issues/issues/835) | Same removed-transferBC family as #532; generator output on this line is RF-only through IEnergyReceiver with the blockExists guard. | `src/main/java/com/rwtema/extrautils/tileentity/generators/TileEntityGenerator.java` |
 
 ### Отделены как сторонняя интеграция
 
@@ -69,7 +74,7 @@ gh api --paginate 'repos/rwtema/extrautilities_old_issues/issues?state=all&per_p
 
 ### Остаточные current-line candidates
 
-После исключения targeted patches, уже покрытых и сторонних reports осталось **77** current-line candidates с высокосигнальными словами/стеками. Они не превращены автоматически в code changes: для каждого нужен runtime reproduction или полный stack trace.
+После исключения targeted patches, уже покрытых и сторонних reports осталось **72** current-line candidates с высокосигнальными словами/стеками. Они не превращены автоматически в code changes: для каждого нужен runtime reproduction или полный stack trace.
 
 | Issue | Title | Areas |
 | [#162](https://github.com/rwtema/extrautilities_old_issues/issues/162) | 1.1.0c crashes on startup with TiC installed | quarry, energy-generators, filters-and-inventories |
@@ -100,14 +105,11 @@ gh api --paginate 'repos/rwtema/extrautilities_old_issues/issues?state=all&per_p
 | [#454](https://github.com/rwtema/extrautilities_old_issues/issues/454) | Can't craft a Transfer Node (energy) | quarry, transfer-nodes, energy-generators |
 | [#470](https://github.com/rwtema/extrautilities_old_issues/issues/470) | Odd traceback suddenly appearing in my logs | quarry, energy-generators |
 | [#472](https://github.com/rwtema/extrautilities_old_issues/issues/472) | Sound Muffler causes client crash | — |
-| [#475](https://github.com/rwtema/extrautilities_old_issues/issues/475) | Magical Wood crafting crash | quarry, energy-generators, mob-spawning, trading-post, filters-and-inventories |
 | [#489](https://github.com/rwtema/extrautilities_old_issues/issues/489) | Diamond spikes killing specific Infernal Mobs causes crash | entities-and-spikes |
 | [#490](https://github.com/rwtema/extrautilities_old_issues/issues/490) | Issue on launch- extra utilities 1.2.1 | quarry |
-| [#492](https://github.com/rwtema/extrautilities_old_issues/issues/492) | extra utilities energy generators crash when start generating power can any 1 help? | quarry, energy-generators, mob-spawning, filters-and-inventories |
 | [#497](https://github.com/rwtema/extrautilities_old_issues/issues/497) | Crash extra utilities 1.7.10 in my pack | quarry, energy-generators, entities-and-spikes, filters-and-inventories |
 | [#499](https://github.com/rwtema/extrautilities_old_issues/issues/499) | crash game 2 sec after lauching | quarry, transfer-nodes, energy-generators, filters-and-inventories |
 | [#520](https://github.com/rwtema/extrautilities_old_issues/issues/520) | Crash with ExtraTic 1.0.3 | quarry, energy-generators, filters-and-inventories |
-| [#532](https://github.com/rwtema/extrautilities_old_issues/issues/532) | Survivalist generator crashing the game in 1.1.0k | quarry, energy-generators, mob-spawning, filters-and-inventories |
 | [#549](https://github.com/rwtema/extrautilities_old_issues/issues/549) | Pipe crash? | quarry, transfer-nodes, energy-generators, mob-spawning, filters-and-inventories |
 | [#550](https://github.com/rwtema/extrautilities_old_issues/issues/550) | Crash on startup with EnderIO build 365 | quarry, energy-generators, filters-and-inventories |
 | [#555](https://github.com/rwtema/extrautilities_old_issues/issues/555) | QED is making me crash | quarry, energy-generators, mob-spawning, filters-and-inventories |
@@ -124,7 +126,6 @@ gh api --paginate 'repos/rwtema/extrautilities_old_issues/issues?state=all&per_p
 | [#613](https://github.com/rwtema/extrautilities_old_issues/issues/613) | Client and Server Crash with "Enchant Changer" Mod | quarry, energy-generators, filters-and-inventories |
 | [#619](https://github.com/rwtema/extrautilities_old_issues/issues/619) | Watering Can Crash  | quarry, energy-generators, mob-spawning, trading-post, filters-and-inventories |
 | [#632](https://github.com/rwtema/extrautilities_old_issues/issues/632) | Builders wand causing lag and huge spikes in memory usage | entities-and-spikes |
-| [#633](https://github.com/rwtema/extrautilities_old_issues/issues/633) | Crash with industrialcraft ? | quarry, energy-generators, mob-spawning, filters-and-inventories |
 | [#639](https://github.com/rwtema/extrautilities_old_issues/issues/639) | IncompatibleClassChangeError with CodeChicken microblocks. | quarry |
 | [#640](https://github.com/rwtema/extrautilities_old_issues/issues/640) | A problem with Forge Multipart. | quarry, fluid-paths, energy-generators, mob-spawning, filters-and-inventories |
 | [#651](https://github.com/rwtema/extrautilities_old_issues/issues/651) | Crashing when using extra utilities 1.2.6 and tinkers construct 1.8.5 | — |
@@ -138,7 +139,6 @@ gh api --paginate 'repos/rwtema/extrautilities_old_issues/issues?state=all&per_p
 | [#734](https://github.com/rwtema/extrautilities_old_issues/issues/734) | Extra Utilities 1.2.11 crash | quarry |
 | [#763](https://github.com/rwtema/extrautilities_old_issues/issues/763) | Crash about Extra Utilities | quarry, energy-generators, mob-spawning, filters-and-inventories |
 | [#774](https://github.com/rwtema/extrautilities_old_issues/issues/774) | Custom Modpack crashing on startup | quarry, energy-generators, filters-and-inventories |
-| [#835](https://github.com/rwtema/extrautilities_old_issues/issues/835) | When i use the Extra Utilities generator my game crashes  | quarry, energy-generators, mob-spawning, filters-and-inventories |
 | [#842](https://github.com/rwtema/extrautilities_old_issues/issues/842) | Ender Quarry Recipe does not register | quarry, energy-generators, filters-and-inventories |
 | [#857](https://github.com/rwtema/extrautilities_old_issues/issues/857) | IllegalStateException | quarry, energy-generators |
 | [#916](https://github.com/rwtema/extrautilities_old_issues/issues/916) | Ender Quarry Getting stuck on Graphite ore from High Pressure Tanks | quarry, fluid-paths, energy-generators, filters-and-inventories |
@@ -153,13 +153,13 @@ gh api --paginate 'repos/rwtema/extrautilities_old_issues/issues?state=all&per_p
 ## Итоговая статистика triage
 
 | Classification | Reports |
-| already-fixed | 11 |
-| current-line-candidate-needs-reproduction | 77 |
+| already-fixed | 15 |
+| current-line-candidate-needs-reproduction | 72 |
 | current-line-low-signal | 26 |
 | feature-or-design-request | 154 |
 | mixed-version-needs-triage | 1 |
 | other-minecraft-version | 251 |
-| targeted-patch-needs-validation | 6 |
+| targeted-patch-needs-validation | 7 |
 | third-party-integration | 2 |
 | unspecified-version-needs-triage | 1326 |
 | version-gate | 1 |

@@ -187,6 +187,31 @@ MANUAL: Dict[int, Dict[str, str]] = {
         "reason": "The hotbar number-key swap leaves ContainerFilter bound to the replaced item; slotClick, clickItemStack and canInteractWith now revalidate the current filter before writing.",
         "code": "src/main/java/com/rwtema/extrautils/gui/ContainerFilter.java",
     },
+    475: {
+        "classification": "targeted-patch-needs-validation",
+        "reason": "The archived crafting crash reaches RecipeMagicalWood.getEnchantmentLevel where Enchantment.enchantmentsList[short1] is dereferenced without a null/range check; the src copy now skips unregistered or out-of-range book enchantment ids.",
+        "code": "src/main/java/com/rwtema/extrautils/crafting/RecipeMagicalWood.java",
+    },
+    492: {
+        "classification": "already-fixed",
+        "reason": "Same removed-transferBC family as #532: the crashing MJ path from ExU 1.1.x is absent from both the 1.2.12 overlay and this fork, and transmitEnergy now guards unloaded chunks with blockExists before the IEnergyReceiver handoff.",
+        "code": "src/main/java/com/rwtema/extrautils/tileentity/generators/TileEntityGenerator.java",
+    },
+    532: {
+        "classification": "already-fixed",
+        "reason": "The reported Survivalist-generator crash is in transferBC (ExU 1.1.x); neither the 1.2.12 overlay nor this fork contains transferBC, and transmitEnergy guards missing tiles with blockExists before the IEnergyReceiver handoff.",
+        "code": "src/main/java/com/rwtema/extrautils/tileentity/generators/TileEntityGenerator.java",
+    },
+    633: {
+        "classification": "already-fixed",
+        "reason": "Same removed-transferBC family as #532; the IC2 report hits the MJ path that no longer exists on this line.",
+        "code": "src/main/java/com/rwtema/extrautils/tileentity/generators/TileEntityGenerator.java",
+    },
+    835: {
+        "classification": "already-fixed",
+        "reason": "Same removed-transferBC family as #532; generator output on this line is RF-only through IEnergyReceiver with the blockExists guard.",
+        "code": "src/main/java/com/rwtema/extrautils/tileentity/generators/TileEntityGenerator.java",
+    },
 }
 
 
