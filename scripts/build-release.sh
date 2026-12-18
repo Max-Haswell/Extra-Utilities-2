@@ -51,6 +51,10 @@ for variant in ("client", "server"):
         metadata = json.loads(jar.read("mcmod.info"))[0]
         if metadata.get("version") != version:
             raise SystemExit(f"{path}: metadata version is {metadata.get('version')!r}, expected {version!r}")
+        if metadata.get("logoFile") != "/pack.png":
+            raise SystemExit(f"{path}: logoFile is {metadata.get('logoFile')!r}, expected '/pack.png'")
+        if "pack.png" not in jar.namelist():
+            raise SystemExit(f"{path}: pack.png missing from jar root (mod list logo)")
         classes = [name for name in jar.namelist() if name.endswith(".class")]
         class_bytes = b"".join(jar.read(name) for name in classes)
         if variant == "client":
