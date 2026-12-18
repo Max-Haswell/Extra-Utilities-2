@@ -55,6 +55,14 @@ for variant in ("client", "server"):
             raise SystemExit(f"{path}: logoFile is {metadata.get('logoFile')!r}, expected '/pack.png'")
         if "pack.png" not in jar.namelist():
             raise SystemExit(f"{path}: pack.png missing from jar root (mod list logo)")
+        for sentinel in (
+            "assets/extrautils/textures/blocks/generator_base_0_0.png",
+            "assets/extrautils/textures/blocks/supergenerators/sgenerator_base_2_1.png",
+            "assets/extrautils/textures/blocks/bw_(brick).png",
+            "assets/extrautils/textures/blocks/cobblestone_compressed_8.png",
+        ):
+            if sentinel not in jar.namelist():
+                raise SystemExit(f"{path}: missing web-map placeholder texture {sentinel}")
         classes = [name for name in jar.namelist() if name.endswith(".class")]
         class_bytes = b"".join(jar.read(name) for name in classes)
         if variant == "client":
