@@ -9,7 +9,7 @@
   "updateUrl": "",
   "authorList": ["RWTema", "gamerforEA", "Max-Haswell"],
   "credits": "",
-  "logoFile": "/pack.png",
+  "logoFile": "pack.png",
   "screenshots": [],
   "dependencies": [${eventHelperDependency}]
 }
