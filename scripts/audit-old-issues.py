@@ -297,6 +297,76 @@ MANUAL: Dict[int, Dict[str, str]] = {
         "reason": "TileEntityDrum fill/drain correctly delegate to FluidTank with doFill/doDrain flags, so no static double-count is visible; the Railcraft tank duplication needs a minimal Railcraft repro on the current build.",
         "code": "",
     },
+    790: {
+        "classification": "targeted-patch-needs-validation",
+        "reason": "Statically confirmed: base_array is sized 65536 (16x16x256) but indexed with stride 128 in exactly three places while vanilla MapGenCaves/ravine carve with the standard 256 stride, shifting cave columns into a checkerboard; the overlay ChunkProviderUnderdark now uses stride 256 everywhere.",
+        "code": "src/main/java/com/rwtema/extrautils/worldgen/Underdark/ChunkProviderUnderdark.java",
+    },
+    1368: {
+        "classification": "targeted-patch-needs-validation",
+        "reason": "XUHelper.isPlayerFake treated every non-exact EntityPlayerMP subclass (Galacticraft/PlayerAPI) as fake; the overlay XUHelper now treats EntityPlayerMP subclasses as real unless they are Forge FakePlayer instances (ExU's own AdvFakePlayer extends Forge FakePlayer, so its detection is preserved).",
+        "code": "src/main/java/com/rwtema/extrautils/helper/XUHelper.java",
+    },
+    411: {
+        "classification": "targeted-patch-needs-validation",
+        "reason": "The client drum only learns fluid changes through the description packet, but fill marked updates only on an empty->different-fluid transition and drain never called markBlockForUpdate for partial drains; the overlay TileEntityDrum now syncs every real fill and drain.",
+        "code": "src/main/java/com/rwtema/extrautils/tileentity/TileEntityDrum.java",
+    },
+    836: {
+        "classification": "targeted-patch-needs-validation",
+        "reason": "The in-game documentation claimed the basic cabinet only accepts the same item ID, while areCloseEnoughForBasic intentionally matches shared ore-dictionary entries; the en_US.lang documentation text now describes both rules.",
+        "code": "src/main/resources/assets/extrautils/lang/en_US.lang",
+    },
+    465: {
+        "classification": "already-fixed",
+        "reason": "The 1.2.1 report does not reproduce statically: TileEntityTransferNodeEnergy.sendEnergy has a complete RF output path (simulate receiveEnergy on IEnergyReceiver, then extract exactly what was accepted, with an even split across clientele), so the output path present on this line is coherent.",
+        "code": "src/main/java/com/rwtema/extrautils/tileentity/transfernodes/TileEntityTransferNodeEnergy.java",
+    },
+    453: {
+        "classification": "already-fixed",
+        "reason": "The flat 100,000 RF/t limit is not present in current code: both extract paths multiply transferLimit() by getMultiplier(), the nether star generator generates 40000*mult RF/t and buffers scale to 100000*mult, so the 8x/64x caps (800k/6.4M) sit above generation on this line.",
+        "code": "src/main/java/com/rwtema/extrautils/tileentity/generators/TileEntityGenerator.java",
+    },
+    1726: {
+        "classification": "already-fixed",
+        "reason": "The reporter links the resolution on the GregTech side (GT5-Unofficial#43); on our side provideChunk generates stone through y=253 independent of the base_array stride, so ore generation above y=128 is not blocked by Extra Utilities.",
+        "code": "src/main/java/com/rwtema/extrautils/worldgen/Underdark/ChunkProviderUnderdark.java",
+    },
+    1843: {
+        "classification": "other-minecraft-version",
+        "reason": "The title and body are about Extra Utilities 2 on Minecraft 1.10.2 (Search Nearby Inventories keybind does not exist on the 1.7.10 line).",
+        "code": "",
+    },
+    1281: {
+        "classification": "other-minecraft-version",
+        "reason": "Explicitly Extra Utilities 2 for Minecraft 1.10.2 (Grid Power), not this 1.7.10 source line.",
+        "code": "",
+    },
+    1084: {
+        "classification": "other-minecraft-version",
+        "reason": "Version affected is 1.10.2-alpha-1.2.2 of ExU2 (XU2 furnace); not this 1.7.10 line.",
+        "code": "",
+    },
+    1438: {
+        "classification": "other-minecraft-version",
+        "reason": "The report targets ExU2's machine module config and the Climograph feature; neither exists on the 1.7.10 line (no climograph or machines-module config in the 1.2.12 sources).",
+        "code": "",
+    },
+    1110: {
+        "classification": "other-minecraft-version",
+        "reason": "The /xu_powersharing command and grid-power ally system do not exist anywhere in the 1.2.12 sources or EventHelper; the message comes from ExU2's grid power sharing on 1.10.2.",
+        "code": "",
+    },
+    1246: {
+        "classification": "feature-or-design-review",
+        "reason": "Explicitly filed as a feature request: make the Golden Lasso usable on broken horses despite ride/saddle-inventory click handling; needs an acceptance-criteria decision first.",
+        "code": "",
+    },
+    340: {
+        "classification": "third-party-integration",
+        "reason": "MFR harvester does not pick the fully grown ender lily; ExU1 ships no HarvestRegistry/MineFactory integration, so this needs a minimal MFR pack to decide whether ExU should register the crop or MFR should detect it.",
+        "code": "",
+    },
 }
 
 

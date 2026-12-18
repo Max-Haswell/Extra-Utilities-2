@@ -40,8 +40,12 @@ gh api --paginate 'repos/rwtema/extrautilities_old_issues/issues?state=all&per_p
 | [#481](https://github.com/rwtema/extrautilities_old_issues/issues/481) | Statically confirmed: arrayContain compared element against a[j] (its own array) instead of b[j], so any two ore-dict items matched (filing cabinet accepted stone/sandstone/iron after cobble) and b.length>a.length could index out of bounds; the overlay TileEntityFilingCabinet now intersects a with b. | `src/main/java/com/rwtema/extrautils/tileentity/TileEntityFilingCabinet.java` |
 | [#567](https://github.com/rwtema/extrautilities_old_issues/issues/567) | BlockPortal's exit branch called transferPlayerToDimension with the player's position inside the custom dimension as the overworld arrival hint, so returns landed at world spawn or at a foreign portal; the overlay now saves the clicked entry portal into player NBT and restores it before the return transfer. | `src/main/java/com/rwtema/extrautils/block/BlockPortal.java` |
 | [#791](https://github.com/rwtema/extrautilities_old_issues/issues/791) | TConstruct builds material.<name> lang keys without the extrautils prefix; our en_US.lang overlay now ships stripped aliases (material.bedrockium, material.magicwood, material.unstableIngot and .ability variants) alongside the original material.extrautils.* keys. | `src/main/resources/assets/extrautils/lang/en_US.lang` |
+| [#790](https://github.com/rwtema/extrautilities_old_issues/issues/790) | Statically confirmed: base_array is sized 65536 (16x16x256) but indexed with stride 128 in exactly three places while vanilla MapGenCaves/ravine carve with the standard 256 stride, shifting cave columns into a checkerboard; the overlay ChunkProviderUnderdark now uses stride 256 everywhere. | `src/main/java/com/rwtema/extrautils/worldgen/Underdark/ChunkProviderUnderdark.java` |
+| [#1368](https://github.com/rwtema/extrautilities_old_issues/issues/1368) | XUHelper.isPlayerFake treated every non-exact EntityPlayerMP subclass (Galacticraft/PlayerAPI) as fake; the overlay XUHelper now treats EntityPlayerMP subclasses as real unless they are Forge FakePlayer instances (ExU's own AdvFakePlayer extends Forge FakePlayer, so its detection is preserved). | `src/main/java/com/rwtema/extrautils/helper/XUHelper.java` |
+| [#411](https://github.com/rwtema/extrautilities_old_issues/issues/411) | The client drum only learns fluid changes through the description packet, but fill marked updates only on an empty->different-fluid transition and drain never called markBlockForUpdate for partial drains; the overlay TileEntityDrum now syncs every real fill and drain. | `src/main/java/com/rwtema/extrautils/tileentity/TileEntityDrum.java` |
+| [#836](https://github.com/rwtema/extrautilities_old_issues/issues/836) | The in-game documentation claimed the basic cabinet only accepts the same item ID, while areCloseEnoughForBasic intentionally matches shared ore-dictionary entries; the en_US.lang documentation text now describes both rules. | `src/main/resources/assets/extrautils/lang/en_US.lang` |
 
-Эти 10 reports имеют прямое соответствие между стеком и текущим кодовым путём. Патчи являются targeted source changes, но остаются неподтверждёнными до compile/runtime validation:
+Эти 14 reports имеют прямое соответствие между стеком и текущим кодовым путём. Патчи являются targeted source changes, но остаются неподтверждёнными до compile/runtime validation:
 
 - **#405**: null `MerchantRecipeList` у совместимого merchant больше не разрывает соединение; invalid entries пропускаются, а индекс packet entries остаётся плотным.
 - **#456**: отсутствующая запись в `BlockBreakingRegistry.entries` теперь означает обычный block, а не `NullPointerException` при тике Ender Quarry.
@@ -70,6 +74,9 @@ gh api --paginate 'repos/rwtema/extrautilities_old_issues/issues?state=all&per_p
 | [#835](https://github.com/rwtema/extrautilities_old_issues/issues/835) | Same removed-transferBC family as #532; generator output on this line is RF-only through IEnergyReceiver with the blockExists guard. | `src/main/java/com/rwtema/extrautils/tileentity/generators/TileEntityGenerator.java` |
 | [#1100](https://github.com/rwtema/extrautilities_old_issues/issues/1100) | Works as designed: the FuzzyMeta flag (filter+stick recipe) still compares NBT, and the separate filter+wool recipe sets FuzzyNBT; matching enchanted bows to a plain-bow filter requires the FuzzyNBT flag, so the report is a misunderstanding, not a defect. | `src/main/java/com/rwtema/extrautils/item/ItemNodeUpgrade.java` |
 | [#852](https://github.com/rwtema/extrautilities_old_issues/issues/852) | The bundled NEI (2.9.32-GTNH) reads CraftingManager.getRecipeList() live on every query (ShapedRecipeHandler), so registering recipes during preInit does not hide them from the R lookup on this stack. | `src/main/java/com/rwtema/extrautils/ExtraUtilsMod.java` |
+| [#465](https://github.com/rwtema/extrautilities_old_issues/issues/465) | The 1.2.1 report does not reproduce statically: TileEntityTransferNodeEnergy.sendEnergy has a complete RF output path (simulate receiveEnergy on IEnergyReceiver, then extract exactly what was accepted, with an even split across clientele), so the output path present on this line is coherent. | `src/main/java/com/rwtema/extrautils/tileentity/transfernodes/TileEntityTransferNodeEnergy.java` |
+| [#453](https://github.com/rwtema/extrautilities_old_issues/issues/453) | The flat 100,000 RF/t limit is not present in current code: both extract paths multiply transferLimit() by getMultiplier(), the nether star generator generates 40000*mult RF/t and buffers scale to 100000*mult, so the 8x/64x caps (800k/6.4M) sit above generation on this line. | `src/main/java/com/rwtema/extrautils/tileentity/generators/TileEntityGenerator.java` |
+| [#1726](https://github.com/rwtema/extrautilities_old_issues/issues/1726) | The reporter links the resolution on the GregTech side (GT5-Unofficial#43); on our side provideChunk generates stone through y=253 independent of the base_array stride, so ore generation above y=128 is not blocked by Extra Utilities. | `src/main/java/com/rwtema/extrautils/worldgen/Underdark/ChunkProviderUnderdark.java` |
 
 ### Отделены как сторонняя интеграция
 
@@ -78,10 +85,11 @@ gh api --paginate 'repos/rwtema/extrautilities_old_issues/issues?state=all&per_p
 | [#1822](https://github.com/rwtema/extrautilities_old_issues/issues/1822) | The NPE originates in ChromatiCraft ProgressionManager while its tiered block is harvested by the quarry fake player. |
 | [#767](https://github.com/rwtema/extrautilities_old_issues/issues/767) | Thaumcraft aspect backtrace versus ExU recipe-injection timing; the issue itself records 'no known solution' dating back to 1.2.4 and needs a minimal Thaumcraft pack to localize the first failing owner. |
 | [#782](https://github.com/rwtema/extrautilities_old_issues/issues/782) | The stabilized division sigil reportedly fails only with DragonAPI and TConstruct installed; build a minimal pack with those mods before touching ItemDivisionSigil. |
+| [#340](https://github.com/rwtema/extrautilities_old_issues/issues/340) | MFR harvester does not pick the fully grown ender lily; ExU1 ships no HarvestRegistry/MineFactory integration, so this needs a minimal MFR pack to decide whether ExU should register the crop or MFR should detect it. |
 
 ### Остаточные current-line candidates
 
-После исключения targeted patches, уже покрытых и сторонних reports осталось **67** current-line candidates с высокосигнальными словами/стеками. Они не превращены автоматически в code changes: для каждого нужен runtime reproduction или полный stack trace.
+После исключения targeted patches, уже покрытых и сторонних reports осталось **66** current-line candidates с высокосигнальными словами/стеками. Они не превращены автоматически в code changes: для каждого нужен runtime reproduction или полный stack trace.
 
 | Issue | Title | Areas |
 | [#162](https://github.com/rwtema/extrautilities_old_issues/issues/162) | 1.1.0c crashes on startup with TiC installed | quarry, energy-generators, filters-and-inventories |
@@ -106,7 +114,6 @@ gh api --paginate 'repos/rwtema/extrautilities_old_issues/issues?state=all&per_p
 | [#353](https://github.com/rwtema/extrautilities_old_issues/issues/353) | Extra Utitlities Causing Crash When Used With Ex Astris | quarry, energy-generators, filters-and-inventories |
 | [#386](https://github.com/rwtema/extrautilities_old_issues/issues/386) | crash: probably with some nei plugins | quarry, energy-generators, filters-and-inventories |
 | [#409](https://github.com/rwtema/extrautilities_old_issues/issues/409) | Ender transmitter/ reciever not working | quarry, fluid-paths, energy-generators |
-| [#411](https://github.com/rwtema/extrautilities_old_issues/issues/411) | Drum doesn't update completely when putting liquids in and taking it back out | quarry, fluid-paths |
 | [#435](https://github.com/rwtema/extrautilities_old_issues/issues/435) | Energy pipe don't connect to ThermalExpansion machines | energy-generators |
 | [#451](https://github.com/rwtema/extrautilities_old_issues/issues/451) | Transfer pipe crash at the bottom of the world | quarry, transfer-nodes |
 | [#454](https://github.com/rwtema/extrautilities_old_issues/issues/454) | Can't craft a Transfer Node (energy) | quarry, transfer-nodes, energy-generators |
@@ -155,17 +162,17 @@ gh api --paginate 'repos/rwtema/extrautilities_old_issues/issues?state=all&per_p
 ## Итоговая статистика triage
 
 | Classification | Reports |
-| already-fixed | 17 |
-| current-line-candidate-needs-reproduction | 67 |
+| already-fixed | 20 |
+| current-line-candidate-needs-reproduction | 66 |
 | current-line-low-signal | 15 |
-| feature-or-design-request | 153 |
-| feature-or-design-review | 1 |
+| feature-or-design-request | 152 |
+| feature-or-design-review | 2 |
 | mixed-version-needs-triage | 1 |
-| other-minecraft-version | 251 |
+| other-minecraft-version | 256 |
 | request-reproduction-details | 9 |
-| targeted-patch-needs-validation | 10 |
-| third-party-integration | 4 |
-| unspecified-version-needs-triage | 1326 |
+| targeted-patch-needs-validation | 14 |
+| third-party-integration | 5 |
+| unspecified-version-needs-triage | 1314 |
 | version-gate | 1 |
 
 Наиболее часто затронутые области по всему архиву:

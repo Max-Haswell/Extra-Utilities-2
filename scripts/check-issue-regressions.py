@@ -55,6 +55,9 @@ def main() -> int:
         "filing cabinet": ROOT / "src/main/java/com/rwtema/extrautils/tileentity/TileEntityFilingCabinet.java",
         "portal link": ROOT / "src/main/java/com/rwtema/extrautils/block/BlockPortal.java",
         "tinkers lang": ROOT / "src/main/resources/assets/extrautils/lang/en_US.lang",
+        "deep dark chunks": ROOT / "src/main/java/com/rwtema/extrautils/worldgen/Underdark/ChunkProviderUnderdark.java",
+        "player fake helper": ROOT / "src/main/java/com/rwtema/extrautils/helper/XUHelper.java",
+        "drum sync": ROOT / "src/main/java/com/rwtema/extrautils/tileentity/TileEntityDrum.java",
     }
     require(paths["trading post"], "if (recipes == null)", "null merchant recipe guard")
     require(paths["block registry"], "value != null && value.blackList", "null registry map guard")
@@ -128,6 +131,38 @@ def main() -> int:
         "material.extrautils.bedrockium=Bedrockium",
         "original material.extrautils key preserved",
     )
+    require(
+        paths["tinkers lang"],
+        "same ore dictionary entry",
+        "issue #836 filing cabinet documentation matches ore-dict behaviour",
+    )
+    deep_dark_source = paths["deep dark chunks"].read_text(encoding="utf-8")
+    assert deep_dark_source.count("(x * 16 + z) * 256 + y") == 3, (
+        "issue #790 requires stride 256 in all three base_array accesses"
+    )
+    assert "(x * 16 + z) * 128 + y" not in deep_dark_source, (
+        "issue #790: stride 128 must not remain in ChunkProviderUnderdark"
+    )
+    require(
+        paths["player fake helper"],
+        "player instanceof EntityPlayerMP && !(player instanceof FakePlayer)",
+        "issue #1368 subclass players accepted as real",
+    )
+    require(
+        paths["player fake helper"],
+        "if(player instanceof FakePlayer) {",
+        "issue #1368 Forge FakePlayer still rejected on the EntityPlayerMP overload",
+    )
+    require(
+        paths["drum sync"],
+        "// issue #411: sync partial fills immediately",
+        "issue #411 fill sync",
+    )
+    require(
+        paths["drum sync"],
+        "if(t.getFluidAmount() > 0) {",
+        "issue #411 drain sync",
+    )
 
     assert trade_packet_count(None, 1, 1) is None
     assert trade_packet_count("diamond", None, 1) is None
@@ -181,6 +216,16 @@ def main() -> int:
     assert by_number[852]["disposition"] == "already-covered"
     assert by_number[615]["disposition"] == "feature-or-design-review"
     assert by_number[767]["disposition"] == "third-party-boundary"
+    assert by_number[790]["disposition"] == "targeted-patch-validation"
+    assert by_number[1368]["disposition"] == "targeted-patch-validation"
+    assert by_number[411]["disposition"] == "targeted-patch-validation"
+    assert by_number[836]["disposition"] == "targeted-patch-validation"
+    for number in (465, 453, 1726):
+        assert by_number[number]["disposition"] == "already-covered", number
+    for number in (1843, 1281, 1084, 1438, 1110):
+        assert by_number[number]["disposition"] == "out-of-scope-version", number
+    assert by_number[1246]["disposition"] == "feature-or-design-review"
+    assert by_number[340]["disposition"] == "third-party-boundary"
     assert len({record["url"] for record in normalized}) == 1229, "normalized URLs must be unique"
     for number in (405, 456, 475, 492, 494, 532, 633, 652, 685, 715, 835, 1800):
         assert f"[#{number}]" in report, f"missing reviewed issue #{number} in audit report"
