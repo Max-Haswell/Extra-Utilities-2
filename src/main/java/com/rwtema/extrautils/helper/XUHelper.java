@@ -580,7 +580,7 @@ public class XUHelper {
          for(int cz = z - r >> 4; cz <= z + r >> 4; ++cz) {
             Chunk c = world.getChunkFromChunkCoords(cx, cz);
 
-            for(TileEntity tile : new CastIterator(c.chunkTileEntityMap.values())) {
+            for(TileEntity tile : new CastIterator<TileEntity>(c.chunkTileEntityMap.values())) {
                if(!tile.isInvalid() && tile.getClass().equals(clazz)) {
                   double d = dist2((double)(tile.xCoord - x), (double)(tile.yCoord - y), (double)(tile.zCoord - z));
                   if(d <= (double)r && (d < dist || closestTile == null)) {

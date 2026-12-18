@@ -156,7 +156,7 @@ public class TileEntityDrum extends TileEntity implements IFluidHandler {
             this.markDirty();
             // issue #411: sync every real drain; partial drains previously had no
             // markBlockForUpdate and left the client display stale.
-            if(t.getFluidAmount() > 0) {
+            if(t.amount > 0) {
                this.worldObj.markBlockForUpdate(this.xCoord, this.yCoord, this.zCoord);
             }
          }
