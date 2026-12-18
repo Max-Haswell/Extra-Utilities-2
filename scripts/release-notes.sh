@@ -90,6 +90,9 @@ else
                 description="Техническое обновление"
             fi
         fi
+        # Commit-type prefixes are noise in the release notes.
+        description=${description#релиз: }
+        description=${description#release: }
         description=${description//|/\\|}
         changes+=$'\n'"| $n | $description | [${short_sha}](https://github.com/${repository}/commit/${sha}) |"
     done < <(git log --reverse --format='%H%x09%s' "$range" | tail -n "$shown")
