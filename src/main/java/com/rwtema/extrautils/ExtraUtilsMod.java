@@ -6,6 +6,12 @@ import cpw.mods.fml.common.Mod.EventHandler;
 import cpw.mods.fml.common.Mod.Instance;
 import cpw.mods.fml.common.SidedProxy;
 import cpw.mods.fml.common.event.*;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.crafting.CraftingManager;
+import net.minecraft.item.crafting.IRecipe;
+
+import java.util.Iterator;
 
 @Mod(modid = "ExtraUtilities",
 	 name = "ExtraUtilities",
@@ -27,9 +33,46 @@ public class ExtraUtilsMod
 		extraUtils.preInit(event);
 
 		// TODO gamerforEA code start
+		// Рецепт карьера по умолчанию (ExtraUtilities:enderQuarry) не нужен —
+		// убираем его сразу после регистрации в registerRecipes().
+		removeDefaultEnderQuarryRecipe();
+		// TODO gamerforEA code end
+
+		// TODO gamerforEA code start
 		ModUtils.init();
 		// TODO gamerforEA code end
 	}
+
+	// TODO gamerforEA code start
+	private static void removeDefaultEnderQuarryRecipe()
+	{
+		if (ExtraUtils.enderQuarry == null)
+			return;
+
+		Item quarry = Item.getItemFromBlock(ExtraUtils.enderQuarry);
+		Iterator<?> it = CraftingManager.getInstance().getRecipeList().iterator();
+		while (it.hasNext())
+		{
+			Object recipe = it.next();
+			if (!(recipe instanceof IRecipe))
+				continue;
+
+			ItemStack output;
+			try
+			{
+				output = ((IRecipe) recipe).getRecipeOutput();
+			}
+			catch (Exception e)
+			{
+				// чужой сломанный рецепт не должен валить загрузку мода
+				continue;
+			}
+
+			if (output != null && output.getItem() == quarry)
+				it.remove();
+		}
+	}
+	// TODO gamerforEA code end
 
 	@EventHandler
 	public void init(FMLInitializationEvent event)

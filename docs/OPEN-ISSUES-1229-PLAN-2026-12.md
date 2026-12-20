@@ -1,6 +1,6 @@
 # План решения всех 1229 открытых issue reports Extra Utilities
 
-Дата генерации: **2026-12-18**. Ветка: `arena/37828ce3-extra-utilities-2`. Целевая линия: Minecraft 1.7.10 / Extra Utilities 1.2.x. Источник: `audit/extrautilities_old_issues-open.json` (1229 записей).
+Дата генерации: **2026-12-20**. Ветка: `arena/37828ce3-extra-utilities-2`. Целевая линия: Minecraft 1.7.10 / Extra Utilities 1.2.x. Источник: `audit/extrautilities_old_issues-open.json` (1229 записей).
 
 Это воспроизводимый per-issue triage: **каждый record несёт `cause`, `subsystems`, `source_paths`, `proposed_resolution`, `confidence`, `needs_reproduction` и `validation`** (те же поля — в `audit/open-issues-plan.json`). `proposed_resolution` отвечает, что я делал бы именно в этом fork; `validation.status` не маскирует source inspection под runtime proof.
 

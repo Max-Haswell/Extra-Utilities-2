@@ -1,6 +1,6 @@
 # Архивный аудит `rwtema/extrautilities_old_issues`
 
-Дата локального аудита: **2026-12-18**. Текущая ветка: `arena/37828ce3-extra-utilities-2`; поддерживаемая линия fork: Minecraft 1.7.10 / Extra Utilities 1.2.x.
+Дата локального аудита: **2026-12-20**. Текущая ветка: `arena/37828ce3-extra-utilities-2`; поддерживаемая линия fork: Minecraft 1.7.10 / Extra Utilities 1.2.x.
 
 ## Охват
 
