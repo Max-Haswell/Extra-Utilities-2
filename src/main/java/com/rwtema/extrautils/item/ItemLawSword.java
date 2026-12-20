@@ -6,6 +6,7 @@ import com.rwtema.extrautils.ExtraUtils;
 import com.rwtema.extrautils.crafting.LawSwordCraftHandler;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -37,6 +38,14 @@ public class ItemLawSword extends ItemSword
 		super(material);
 		this.maxStackSize = 1;
 		this.setUnlocalizedName("extrautils:lawSword");
+	}
+
+	// Без этой регистрации Forge ищет текстуру меча в синтетическом домене
+	// missing_icon_item_*_extrautils и пишет в лог ошибку о недостающей текстуре.
+	@Override
+	public void registerIcons(IIconRegister register)
+	{
+		this.itemIcon = register.registerIcon("extrautils:lawSword");
 	}
 
 	@Override

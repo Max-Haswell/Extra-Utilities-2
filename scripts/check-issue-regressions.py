@@ -63,6 +63,7 @@ def main() -> int:
         "soul item": ROOT / "src/main/java/com/rwtema/extrautils/item/ItemSoul.java",
         "mod entry": ROOT / "src/main/java/com/rwtema/extrautils/ExtraUtilsMod.java",
         "trading post block": ROOT / "src/main/java/com/rwtema/extrautils/block/BlockTradingPost.java",
+        "law sword": ROOT / "src/main/java/com/rwtema/extrautils/item/ItemLawSword.java",
     }
     require(paths["trading post"], "if (recipes == null)", "null merchant recipe guard")
     require(paths["block registry"], "value != null && value.blackList", "null registry map guard")
@@ -167,6 +168,11 @@ def main() -> int:
         paths["drum sync"],
         "if(t.amount > 0) {",
         "issue #411 drain sync",
+    )
+    require(
+        paths["law sword"],
+        "registerIcon(\"extrautils:lawSword\")",
+        "law sword registers its atlas icon",
     )
     law_icon = ROOT / "src/main/resources/assets/extrautils/textures/items/lawSword.png"
     icon_bytes = law_icon.read_bytes()
