@@ -176,6 +176,24 @@ def main() -> int:
     webmap_bytes = webmap_icon.read_bytes()
     assert webmap_bytes[:8] == b"\x89PNG\r\n\x1a\n", "planks.png web-map placeholder must be a PNG"
     assert len(webmap_bytes) > 100, "planks.png web-map placeholder must contain a real image"
+    # Локализация: ru_RU.lang обязана покрывать ровно весь набор ключей en_US,
+    # а вся документация (.documentation) — быть на русском.
+    en_lang = (ROOT / "src/main/resources/assets/extrautils/lang/en_US.lang").read_text(encoding="utf-8")
+    ru_lang = (ROOT / "src/main/resources/assets/extrautils/lang/ru_RU.lang").read_text(encoding="utf-8")
+
+    def lang_keys(text):
+        return {
+            line.split("=", 1)[0]: line.split("=", 1)[1]
+            for line in text.splitlines()
+            if line and not line.startswith("#") and "=" in line
+        }
+
+    en_map = lang_keys(en_lang)
+    ru_map = lang_keys(ru_lang)
+    assert set(en_map) == set(ru_map), "ru_RU.lang must cover exactly the en_US key set"
+    for key, value in ru_map.items():
+        if ".documentation" in key:
+            assert any("\u0400" <= ch <= "\u04FF" for ch in value), f"{key} documentation must be in Russian"
     require(
         paths["trading post block"],
         'registerIcon("planks_oak")',
