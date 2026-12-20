@@ -1,6 +1,7 @@
 package com.rwtema.extrautils;
 
 import com.gamerforea.extrautilities.ModUtils;
+import com.gamerforea.extrautilities.UpdateChecker;
 import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.Mod.EventHandler;
 import cpw.mods.fml.common.Mod.Instance;
@@ -10,6 +11,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.CraftingManager;
 import net.minecraft.item.crafting.IRecipe;
+import net.minecraftforge.common.MinecraftForge;
 
 import java.util.Iterator;
 
@@ -78,6 +80,12 @@ public class ExtraUtilsMod
 	public void init(FMLInitializationEvent event)
 	{
 		extraUtils.init(event);
+
+		// TODO gamerforEA code start
+		// Автопроверка обновлений: вход игрока в мир (чек в чат) — полный
+		// запуск сервера обрабатывает serverStarted() ниже.
+		MinecraftForge.EVENT_BUS.register(new UpdateChecker());
+		// TODO gamerforEA code end
 	}
 
 	@EventHandler
@@ -96,6 +104,16 @@ public class ExtraUtilsMod
 	public void serverStart(FMLServerStartingEvent event)
 	{
 		extraUtils.serverStart(event);
+	}
+
+	@EventHandler
+	public void serverStarted(FMLServerStartedEvent event)
+	{
+		// TODO gamerforEA code start
+		// Сервер запущен полностью — фоновая проверка обновлений с результатом
+		// в консоли (см. UpdateChecker).
+		UpdateChecker.checkOnServerStarted();
+		// TODO gamerforEA code end
 	}
 
 	@EventHandler
