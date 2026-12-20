@@ -62,6 +62,7 @@ def main() -> int:
         "activation ritual": ROOT / "src/main/java/com/rwtema/extrautils/ActivationRitual.java",
         "soul item": ROOT / "src/main/java/com/rwtema/extrautils/item/ItemSoul.java",
         "mod entry": ROOT / "src/main/java/com/rwtema/extrautils/ExtraUtilsMod.java",
+        "trading post block": ROOT / "src/main/java/com/rwtema/extrautils/block/BlockTradingPost.java",
     }
     require(paths["trading post"], "if (recipes == null)", "null merchant recipe guard")
     require(paths["block registry"], "value != null && value.blackList", "null registry map guard")
@@ -171,6 +172,15 @@ def main() -> int:
     icon_bytes = law_icon.read_bytes()
     assert icon_bytes[:8] == b"\x89PNG\r\n\x1a\n", "lawSword.png must be a PNG"
     assert len(icon_bytes) > 100, "lawSword.png must contain a real image"
+    webmap_icon = ROOT / "src/main/resources/assets/minecraft/textures/blocks/planks.png"
+    webmap_bytes = webmap_icon.read_bytes()
+    assert webmap_bytes[:8] == b"\x89PNG\r\n\x1a\n", "planks.png web-map placeholder must be a PNG"
+    assert len(webmap_bytes) > 100, "planks.png web-map placeholder must contain a real image"
+    require(
+        paths["trading post block"],
+        'registerIcon("planks_oak")',
+        "trading post bottom face uses the existing vanilla oak planks sprite",
+    )
     require(
         paths["ender constructor gui"],
         "getNumParams()\n\t\t{\n\t\t\treturn 2;",

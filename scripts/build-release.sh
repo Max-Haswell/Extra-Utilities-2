@@ -74,6 +74,13 @@ for variant in ("client", "server"):
         # shipped the texture, so every client logged a missing-icon domain.
         if "assets/extrautils/textures/items/lawSword.png" not in jar.namelist():
             raise SystemExit(f"{path}: missing lawSword.png item icon")
+        # GTNH-Web-Map's bundled ExtraUtilities renderdata points the trading
+        # post bottom face at assets/minecraft/textures/blocks/planks.png
+        # (upstream registered the icon "planks"), a path vanilla never had;
+        # without this placeholder the web map logs a missing-resource warning
+        # for mod ExtraUtilities on every start.
+        if "assets/minecraft/textures/blocks/planks.png" not in jar.namelist():
+            raise SystemExit(f"{path}: missing planks.png web-map placeholder")
         classes = [name for name in jar.namelist() if name.endswith(".class")]
         class_bytes = b"".join(jar.read(name) for name in classes)
         if variant == "client":
