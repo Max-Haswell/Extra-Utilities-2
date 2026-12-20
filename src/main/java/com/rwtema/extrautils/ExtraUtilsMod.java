@@ -11,7 +11,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.CraftingManager;
 import net.minecraft.item.crafting.IRecipe;
-import net.minecraftforge.common.MinecraftForge;
+import cpw.mods.fml.common.FMLCommonHandler;
 
 import java.util.Iterator;
 
@@ -84,7 +84,7 @@ public class ExtraUtilsMod
 		// TODO gamerforEA code start
 		// Автопроверка обновлений: вход игрока в мир (чек в чат) — полный
 		// запуск сервера обрабатывает serverStarted() ниже.
-		MinecraftForge.EVENT_BUS.register(new UpdateChecker());
+		FMLCommonHandler.instance().bus().register(new UpdateChecker());
 		// TODO gamerforEA code end
 	}
 

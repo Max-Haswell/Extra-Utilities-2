@@ -218,7 +218,7 @@ def main() -> int:
     )
     require(
         paths["mod entry"],
-        "MinecraftForge.EVENT_BUS.register(new UpdateChecker());",
+        "FMLCommonHandler.instance().bus().register(new UpdateChecker());",
         "update checker listens for players joining the world",
     )
     require(

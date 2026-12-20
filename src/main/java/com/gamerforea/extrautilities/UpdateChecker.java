@@ -4,9 +4,9 @@ import com.rwtema.extrautils.LogHelper;
 import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.ModContainer;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.common.gameevent.PlayerEvent;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ChatComponentText;
-import net.minecraftforge.event.entity.player.PlayerLoggedInEvent;
 
 import java.io.IOException;
 import java.net.HttpURLConnection;
@@ -36,12 +36,12 @@ public class UpdateChecker
 	private static volatile boolean inFlight = false;
 
 	@SubscribeEvent
-	public void onPlayerLoggedIn(PlayerLoggedInEvent event)
+	public void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event)
 	{
-		if (event.entityPlayer == null || event.entityPlayer.worldObj == null || event.entityPlayer.worldObj.isRemote)
+		if (event.player == null || event.player.worldObj == null || event.player.worldObj.isRemote)
 			return;
 
-		check(event.entityPlayer);
+		check(event.player);
 	}
 
 	/** Полный запуск сервера: проверка с результатом в консоли. */
