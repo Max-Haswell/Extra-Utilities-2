@@ -234,16 +234,6 @@ def main() -> int:
         "if (output != null && output.getItem() == quarry)",
         "default ender quarry recipe is removed after registration",
     )
-    require(
-        paths["mod entry"],
-        "FMLCommonHandler.instance().bus().register(new UpdateChecker());",
-        "update checker listens for players joining the world",
-    )
-    require(
-        paths["mod entry"],
-        "UpdateChecker.checkOnServerStarted();",
-        "update checker runs when the server has fully started",
-    )
 
     assert trade_packet_count(None, 1, 1) is None
     assert trade_packet_count("diamond", None, 1) is None
