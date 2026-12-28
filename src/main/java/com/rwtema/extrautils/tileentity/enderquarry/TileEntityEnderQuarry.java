@@ -135,7 +135,9 @@ public class TileEntityEnderQuarry extends TileEntity implements IEnergyHandler
 		for (int i = 0; i < n; ++i)
 		{
 			NBTTagCompound t = tags.getCompoundTag("item_" + i);
-			this.items.add(ItemStack.loadItemStackFromNBT(t));
+			ItemStack loaded = ItemStack.loadItemStackFromNBT(t);
+			if (loaded != null)
+				this.items.add(loaded);
 		}
 
 		if (tags.hasKey("fluid"))

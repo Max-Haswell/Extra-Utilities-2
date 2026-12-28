@@ -264,10 +264,13 @@ public class ItemNodeUpgrade extends Item implements ICreativeTabSorting, ISpeci
 
 				for (int i = 0; i < 9; ++i)
 				{
-					if (item.getTagCompound().hasKey("items_" + i))
-					{
-						ItemStack temp = ItemStack.loadItemStackFromNBT(item.getTagCompound().getCompoundTag("items_" + i));
-						List tempList = temp.getTooltip(par2EntityPlayer, false);
+						if (item.getTagCompound().hasKey("items_" + i))
+						{
+							ItemStack temp = ItemStack.loadItemStackFromNBT(item.getTagCompound().getCompoundTag("items_" + i));
+							if (temp == null)
+								continue;
+
+							List tempList = temp.getTooltip(par2EntityPlayer, false);
 
 						for (int j = 0; j < tempList.size(); ++j)
 						{

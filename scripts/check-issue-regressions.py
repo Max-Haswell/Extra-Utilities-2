@@ -174,6 +174,16 @@ def main() -> int:
         "registerIcon(\"extrautils:lawSword\")",
         "law sword registers its atlas icon",
     )
+    require(
+        ROOT / "src/main/java/com/rwtema/extrautils/item/ItemNodeUpgrade.java",
+        "if (temp == null)",
+        "ItemNodeUpgrade tooltip skips null ItemStack loaded from NBT",
+    )
+    require(
+        ROOT / "src/main/java/com/rwtema/extrautils/tileentity/enderquarry/TileEntityEnderQuarry.java",
+        "ItemStack loaded = ItemStack.loadItemStackFromNBT(t);\n\t\t\tif (loaded != null)",
+        "TileEntityEnderQuarry skips null ItemStack loaded from NBT",
+    )
     law_icon = ROOT / "src/main/resources/assets/extrautils/textures/items/lawSword.png"
     icon_bytes = law_icon.read_bytes()
     assert icon_bytes[:8] == b"\x89PNG\r\n\x1a\n", "lawSword.png must be a PNG"
